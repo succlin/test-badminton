@@ -1129,80 +1129,224 @@
     .footer-dot { color: #94a3b8; font-weight: bold; }
     .footer-copy { font-size: 12px; color: #64748b !important; letter-spacing: 0.4px; font-weight: 600; }
 
-    /* 📱 移动端专属：规则卡片轻量折叠控制条 */
-    .mobile-rules-bar {
-      display: none; /* 桌面端隐藏 */
+    /* =================== 📱 微信羽时代同款：App 级移动端架构与组件库 =================== */
+    /* 桌面端：仅隐藏纯移动端组件；PC 视区容器必须保持 100% 完整可见与原有网格 */
+    .mobile-tabbar, .mobile-round-track, .mobile-rules-bar {
+      display: none !important;
     }
-
-    /* 📱 移动端专属：极简微晶悬浮穿梭电梯 */
-    .mobile-floating-elevator {
-      display: none; /* 桌面端隐藏 */
+    .info-grid.mobile-tab-view {
+      display: grid !important; /* PC 端规则保持两列并排 */
+    }
+    .card.mobile-tab-view {
+      display: block !important; /* PC 端赛程与榜单卡片保持常规完整平铺 */
     }
 
     @media (max-width: 768px) {
-      .mobile-rules-bar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 12px;
-        padding: 10px 14px;
-        margin-bottom: 12px;
-        font-size: 13px;
-        font-weight: 700;
-        color: #334155;
-        cursor: pointer;
-        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-        transition: all 0.2s ease;
-      }
-      .mobile-rules-bar:active { background: #f8fafc; }
-      .mobile-rules-bar .rules-arrow {
-        color: #059669;
-        font-weight: 800;
-        transition: transform 0.25s ease;
-      }
-      .mobile-rules-bar.is-expanded .rules-arrow {
-        transform: rotate(180deg);
+      body {
+        padding: 10px 10px calc(80px + env(safe-area-inset-bottom, 16px)); /* 留足底部 TabBar 避震距离 */
       }
 
-      /* 移动端规则容器默认收起，展开时平滑呈现 */
-      #infoGridContainer {
+      /* 1. 手机移动端：激活 Tab 切换视区引擎 */
+      .mobile-tab-view {
         display: none !important;
       }
-      #infoGridContainer.mobile-show {
-        display: flex !important;
+      .mobile-tab-view.active-tab {
+        display: block !important;
+        animation: tabFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .info-grid.mobile-tab-view.active-tab {
+        display: flex !important; /* 手机端规则卡片为垂直单列 */
         flex-direction: column;
         gap: 10px;
-        margin-bottom: 14px;
-        animation: fadeInTools 0.25s ease-out;
+      }
+      @keyframes tabFadeIn {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: translateY(0); }
       }
 
-      /* 悬浮电梯微晶药丸 (右下角常驻浮动) */
-      .mobile-floating-elevator {
-        display: flex;
-        position: fixed;
-        bottom: 24px;
-        right: 14px;
-        z-index: 800;
+      /* 2. 羽时代标志性：轮次横向穿梭滑动轨 (Round Snap Scroller) */
+      .mobile-round-track {
+        display: flex !important;
         align-items: center;
-        gap: 5px;
-        padding: 8px 14px;
-        background: rgba(15, 23, 42, 0.88);
-        backdrop-filter: blur(8px);
-        color: #ffffff;
+        gap: 8px;
+        overflow-x: auto;
+        padding: 4px 2px 10px;
+        margin-bottom: 8px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .mobile-round-track::-webkit-scrollbar { display: none; }
+
+      .round-pill-btn {
+        flex: 0 0 auto;
+        padding: 5px 14px;
         border-radius: 99px;
         font-size: 12px;
-        font-weight: 800;
-        border: 1px solid rgba(255, 255, 255, 0.18);
-        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+        font-weight: 700;
+        color: #475569;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
         cursor: pointer;
+        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        -webkit-tap-highlight-color: transparent;
+      }
+      .round-pill-btn.active {
+        background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+        color: #ffffff;
+        border-color: #059669;
+        box-shadow: 0 3px 10px rgba(5, 150, 105, 0.32);
+        transform: scale(1.04);
+      }
+
+      /* 3. 红蓝双雄竞技记分板卡片 (VS Match Scoreboard Card) */
+      .mobile-round-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 14px 14px 12px;
+        margin-bottom: 12px;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+      }
+      .mobile-round-card.is-hidden-by-round {
+        display: none !important;
+      }
+
+      .mobile-match-item {
+        border-radius: 14px;
+        padding: 12px 10px;
+        margin-bottom: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        position: relative;
+        overflow: hidden;
+      }
+      .mobile-match-item:last-child { margin-bottom: 0; }
+      .mobile-match-item.court-1 {
+        background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%);
+        border: 1.5px solid #bbf7d0;
+        border-top: 3.5px solid #10b981;
+      }
+      .mobile-match-item.court-2 {
+        background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 100%);
+        border: 1.5px solid #bae6fd;
+        border-top: 3.5px solid #0284c7;
+      }
+
+      .match-arena-row {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        gap: 6px;
+      }
+      .arena-team {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .arena-team.left { text-align: right; }
+      .arena-team.right { text-align: left; }
+
+      .arena-team-name {
+        font-size: 13.5px;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1.3;
+        word-break: break-all;
+      }
+      .arena-team-name.is-winner {
+        color: #047857;
+      }
+      .arena-team-name.is-loser {
+        color: #94a3b8;
+        font-weight: 500;
+      }
+
+      .arena-score-center {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 0 4px;
+      }
+
+      .mobile-score-box {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background: #ffffff;
+        padding: 2px 6px;
+        border-radius: 10px;
+        border: 1.5px solid #cbd5e1;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+      }
+      .mobile-score-input {
+        width: 38px;
+        height: 32px;
+        border: none;
+        background: transparent;
+        text-align: center;
+        font-size: 16px;
+        font-weight: 900;
+        color: #0f172a;
+        outline: none;
+      }
+      .mobile-score-colon {
+        font-size: 14px;
+        font-weight: 900;
+        color: #94a3b8;
+      }
+
+      /* 4. 微信原生级：沉浸式晶透底部导航栏 (Glassmorphic TabBar) */
+      .mobile-tabbar {
+        display: grid !important;
+        grid-template-columns: repeat(4, 1fr);
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 950;
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-top: 1px solid rgba(226, 232, 240, 0.85);
+        box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.06);
+        padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 12px));
+      }
+      body.is-locked .mobile-tabbar {
+        grid-template-columns: repeat(3, 1fr); /* 只读模式下赛务按钮自动隐去，三栏自适应对称 */
+      }
+
+      .tabbar-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        background: transparent;
+        border: none;
+        color: #64748b;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+        padding: 4px 0;
+        border-radius: 10px;
         transition: all 0.2s;
         -webkit-tap-highlight-color: transparent;
       }
-      .mobile-floating-elevator:active {
-        transform: scale(0.95);
-        background: #059669;
+      .tabbar-item .tab-icon {
+        font-size: 19px;
+        line-height: 1;
+        transition: transform 0.2s;
+      }
+      .tabbar-item.active {
+        color: #059669;
+      }
+      .tabbar-item.active .tab-icon {
+        transform: scale(1.15) translateY(-2px);
+      }
+      .tabbar-item:active {
+        transform: scale(0.94);
       }
     }
     body.is-editing [contenteditable="true"] {
@@ -1360,122 +1504,13 @@
       border-radius: 6px;
       display: block;
     }
-	@media print {
-      .toolbar, .btn, .logo-tip, .btn-inline-import, .modal-overlay, .player-filter-bar, .admin-config-row, .yushidai-tab-bar, .round-nav-wrapper { display: none !important; }
+
+    @media print {
+      .toolbar, .btn, .logo-tip, .btn-inline-import, .modal-overlay, .player-filter-bar, .admin-config-row { display: none !important; }
       body { background: white; padding: 0; }
       .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
-      .tab-panel { display: block !important; }
     }
-
-    /* =================== 🏸 羽时代小程序高定版面系统 =================== */
-    /* 1. 顶部小程序风格分段切换导航 (Segmented Tab Bar) */
-    .yushidai-tab-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #ffffff;
-      border: 1px solid rgba(16, 185, 129, 0.25);
-      border-radius: 14px;
-      padding: 4px;
-      margin-bottom: 14px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
-      user-select: none;
-      position: sticky;
-      top: 10px;
-      z-index: 100;
-      backdrop-filter: blur(10px);
-    }
-
-    .yushidai-tab-btn {
-      flex: 1;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 10px 8px;
-      border-radius: 10px;
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--text-muted);
-      border: none;
-      background: transparent;
-      cursor: pointer;
-      transition: all 0.22s ease;
-      white-space: nowrap;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .yushidai-tab-btn:hover {
-      color: var(--primary-dark);
-      background: rgba(16, 185, 129, 0.06);
-    }
-
-    .yushidai-tab-btn.active {
-      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
-      color: #ffffff;
-      box-shadow: 0 3px 10px rgba(5, 150, 105, 0.28);
-    }
-
-    /* 分段视图容器切换控制 */
-    .tab-panel {
-      display: none;
-      animation: tabFadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    .tab-panel.active {
-      display: block;
-    }
-
-    @keyframes tabFadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* 2. 轮次横向平滑滑动穿梭条 (Round Quick Navigator) */
-    .round-nav-wrapper {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 6px 4px 12px;
-      margin-bottom: 10px;
-      scrollbar-width: none; /* Firefox */
-      -webkit-overflow-scrolling: touch;
-    }
-
-    .round-nav-wrapper::-webkit-scrollbar {
-      display: none; /* Chrome / Safari */
-    }
-
-    .round-nav-pill {
-      flex: 0 0 auto;
-      padding: 6px 14px;
-      border-radius: 99px;
-      font-size: 12px;
-      font-weight: 700;
-      background: #ffffff;
-      color: #334155;
-      border: 1px solid #cbd5e1;
-      cursor: pointer;
-      transition: all 0.18s;
-      white-space: nowrap;
-      user-select: none;
-    }
-
-    .round-nav-pill:hover {
-      border-color: var(--primary);
-      color: var(--primary-dark);
-    }
-
-    .round-nav-pill.active {
-      background: #0f172a;
-      color: #ffffff;
-      border-color: #0f172a;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.25);
-    }
-  </style>
-
-    <input type="hidden" id="_o_dbjbempljhcmhlfpfacalomonjpalpko" data-inspect-config="7"><script type="text/javascript" src="chrome-extension://dbjbempljhcmhlfpfacalomonjpalpko/scripts/inspector.js"></script></head><body><input type="hidden" id="_o_dbjbempljhcmhlfpfacalomonjpalpko" data-inspect-config="7"><script type="text/javascript" src="chrome-extension://dbjbempljhcmhlfpfacalomonjpalpko/scripts/inspector.js"></script>
+  </style><input type="hidden" id="_o_dbjbempljhcmhlfpfacalomonjpalpko" data-inspect-config="7"><script type="text/javascript" src="chrome-extension://dbjbempljhcmhlfpfacalomonjpalpko/scripts/inspector.js"></script></head><body><input type="hidden" id="_o_dbjbempljhcmhlfpfacalomonjpalpko" data-inspect-config="7"><script type="text/javascript" src="chrome-extension://dbjbempljhcmhlfpfacalomonjpalpko/scripts/inspector.js"></script><input type="hidden" id="_o_dbjbempljhcmhlfpfacalomonjpalpko" data-inspect-config="7"><script type="text/javascript" src="chrome-extension://dbjbempljhcmhlfpfacalomonjpalpko/scripts/inspector.js"></script>
 
 
 
@@ -1485,7 +1520,7 @@
   <div class="toolbar">
     <div class="toolbar-left">
       <div class="progress-wrap">
-        <span id="progressText">完赛进度: 0 / 0 场</span>
+        <span id="progressText">完赛进度: 0 / 22 场</span>
         <div class="progress-bar-bg">
           <div class="progress-bar-fill" id="progressBarFill" style="width: 0%;"></div>
         </div>
@@ -1547,7 +1582,7 @@
         <!-- 悬浮微晶中岛 -->
         <div class="brand-section">
           <label for="logoFileInput" class="logo-wrapper" title="点击更换Logo">
-            <img id="companyLogoImg" class="company-logo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASwAAACVCAYAAADiz8d8AAAKOmlDQ1BzUkdCIElFQzYxOTY2LTIuMQAASImdU3dYU3cXPvfe7MFKiICMsJdsgQAiI+whU5aoxCRAGCGGBNwDERWsKCqyFEWqAhasliF1IoqDgqjgtiBFRK3FKi4cfaLP09o+/b6vX98/7n2f8zvn3t9533MAaAEhInEWqgKQKZZJI/292XHxCWxiD6BABgLYAfD42ZLQKL9oAIBAXy47O9LfG/6ElwOAKN5XrQLC2Wz4/6DKl0hlAEg4ADgIhNl8ACQfADJyZRJFfBwAmAvSFRzFKbg0Lj4BANVQ8JTPfNqnnM/cU8EFmWIBAKq4s0SQKVDwTgBYnyMXCgCwEAAoyBEJcwGwawBglCHPFAFgrxW1mUJeNgCOpojLhPxUAJwtANCk0ZFcANwMABIt5Qu+4AsuEy6SKZriZkkWS0UpqTK2Gd+cbefiwmEHCHMzhDKZVTiPn86TCtjcrEwJT7wY4HPPn6Cm0JYd6Mt1snNxcrKyt7b7Qqj/evgPofD2M3se8ckzhNX9R+zv8rJqADgTANjmP2ILygFa1wJo3PojZrQbQDkfoKX3i35YinlJlckkrjY2ubm51iIh31oh6O/4nwn/AF/8z1rxud/lYfsIk3nyDBlboRs/KyNLLmVnS3h8Idvqr0P8rwv//h7TIoXJQqlQzBeyY0TCXJE4hc3NEgtEMlGWmC0S/ycT/2XZX/B5rgGAUfsBmPOtQaWXCdjP3YBjUAFL3KVw/XffQsgxoNi8WL3Rz3P/CZ+2+c9AixWPbFHKpzpuZDSbL5fmfD5TrCXggQLKwARN0AVDMAMrsAdncANP8IUgCINoiId5wIdUyAQp5MIyWA0FUASbYTtUQDXUQh00wmFohWNwGs7BJbgM/XAbBmEEHsM4vIRJBEGICB1hIJqIHmKMWCL2CAeZifgiIUgkEo8kISmIGJEjy5A1SBFSglQge5A65FvkKHIauYD0ITeRIWQM+RV5i2IoDWWiOqgJaoNyUC80GI1G56Ip6EJ0CZqPbkLL0Br0INqCnkYvof3oIPoYncAAo2IsTB+zwjgYFwvDErBkTIqtwAqxUqwGa8TasS7sKjaIPcHe4Ag4Bo6Ns8K54QJws3F83ELcCtxGXAXuAK4F14m7ihvCjeM+4Ol4bbwl3hUfiI/Dp+Bz8QX4Uvw+fDP+LL4fP4J/SSAQWARTgjMhgBBPSCMsJWwk7CQ0EU4R+gjDhAkikahJtCS6E8OIPKKMWEAsJx4kniReIY4QX5OoJD2SPcmPlEASk/JIpaR60gnSFdIoaZKsQjYmu5LDyALyYnIxuZbcTu4lj5AnKaoUU4o7JZqSRllNKaM0Us5S7lCeU6lUA6oLNYIqoq6illEPUc9Th6hvaGo0CxqXlkiT0zbR9tNO0W7SntPpdBO6Jz2BLqNvotfRz9Dv0V8rMZSslQKVBEorlSqVWpSuKD1VJisbK3spz1NeolyqfES5V/mJClnFRIWrwlNZoVKpclTlusqEKkPVTjVMNVN1o2q96gXVh2pENRM1XzWBWr7aXrUzasMMjGHI4DL4jDWMWsZZxgiTwDRlBjLTmEXMb5g9zHF1NfXp6jHqi9Qr1Y+rD7IwlgkrkJXBKmYdZg2w3k7RmeI1RThlw5TGKVemvNKYquGpIdQo1GjS6Nd4q8nW9NVM19yi2ap5VwunZaEVoZWrtUvrrNaTqcypblP5UwunHp56SxvVttCO1F6qvVe7W3tCR1fHX0eiU65zRueJLkvXUzdNd5vuCd0xPYbeTD2R3ja9k3qP2OpsL3YGu4zdyR7X19YP0Jfr79Hv0Z80MDWYbZBn0GRw15BiyDFMNtxm2GE4bqRnFGq0zKjB6JYx2ZhjnGq8w7jL+JWJqUmsyTqTVpOHphqmgaZLTBtM75jRzTzMFprVmF0zJ5hzzNPNd5pftkAtHC1SLSotei1RSydLkeVOy75p+Gku08TTaqZdt6JZeVnlWDVYDVmzrEOs86xbrZ/aGNkk2Gyx6bL5YOtom2Fba3vbTs0uyC7Prt3uV3sLe759pf01B7qDn8NKhzaHZ9Mtpwun75p+w5HhGOq4zrHD8b2Ts5PUqdFpzNnIOcm5yvk6h8kJ52zknHfBu3i7rHQ55vLG1clV5nrY9Rc3K7d0t3q3hzNMZwhn1M4Ydjdw57nvcR+cyZ6ZNHP3zEEPfQ+eR43HfU9DT4HnPs9RL3OvNK+DXk+9bb2l3s3er7iu3OXcUz6Yj79PoU+Pr5rvbN8K33t+Bn4pfg1+4/6O/kv9TwXgA4IDtgRcD9QJ5AfWBY4HOQctD+oMpgVHBVcE3w+xCJGGtIeioUGhW0PvzDKeJZ7VGgZhgWFbw+6Gm4YvDP8+ghARHlEZ8SDSLnJZZFcUI2p+VH3Uy2jv6OLo27PNZstnd8QoxyTG1MW8ivWJLYkdjLOJWx53KV4rXhTflkBMiEnYlzAxx3fO9jkjiY6JBYkDc03nLpp7YZ7WvIx5x+crz+fNP5KET4pNqk96xwvj1fAmFgQuqFowzufyd/AfCzwF2wRjQndhiXA02T25JPlhinvK1pSxVI/U0tQnIq6oQvQsLSCtOu1Velj6/vSPGbEZTZmkzKTMo2I1cbq4M0s3a1FWn8RSUiAZXOi6cPvCcWmwdF82kj03u03GlElk3XIz+Vr5UM7MnMqc17kxuUcWqS4SL+pebLF4w+LRJX5Lvl6KW8pf2rFMf9nqZUPLvZbvWYGsWLCiY6XhyvyVI6v8Vx1YTVmdvvqHPNu8krwXa2LXtOfr5K/KH17rv7ahQKlAWnB9ndu66vW49aL1PRscNpRv+FAoKLxYZFtUWvRuI3/jxa/svir76uOm5E09xU7FuzYTNos3D2zx2HKgRLVkScnw1tCtLdvY2wq3vdg+f/uF0uml1TsoO+Q7BstCytrKjco3l7+rSK3or/SubKrSrtpQ9WqnYOeVXZ67Gqt1qouq3+4W7b6xx39PS41JTelewt6cvQ9qY2q7vuZ8XbdPa1/Rvvf7xfsHD0Qe6Kxzrqur164vbkAb5A1jBxMPXv7G55u2RqvGPU2spqJDcEh+6NG3Sd8OHA4+3HGEc6TxO+PvqpoZzYUtSMvilvHW1NbBtvi2vqNBRzva3dqbv7f+fv8x/WOVx9WPF5+gnMg/8fHkkpMTpySnnpxOOT3cMb/j9pm4M9c6Izp7zgafPX/O79yZLq+uk+fdzx+74Hrh6EXOxdZLTpdauh27m39w/KG5x6mnpde5t+2yy+X2vhl9J654XDl91efquWuB1y71z+rvG5g9cON64vXBG4IbD29m3Hx2K+fW5O1Vd/B3Cu+q3C29p32v5kfzH5sGnQaPD/kMdd+Pun97mD/8+Kfsn96N5D+gPygd1Rute2j/8NiY39jlR3MejTyWPJ58UvCz6s9VT82efveL5y/d43HjI8+kzz7+uvG55vP9L6a/6JgIn7j3MvPl5KvC15qvD7zhvOl6G/t2dDL3HfFd2Xvz9+0fgj/c+Zj58eNv94Tz+8WoiUIAAAAJcEhZcwAACxMAAAsTAQCanBgAAD22SURBVHic7X0HeBzV1fZ7Z7aqV9uSbWwDpvfQO6HXUFIgfEAKkORLSA/JlwJfCiX5v4SQTgoQWkioofdeTXPDJmAb27ItyerS9t2Z+Z9zdUYej2dXK+2stCvN+zxrWavdqfe+c86557xHGIYBDx48eCgHKJN9AB48ePCQLzzC8uDBQ9nAIywPHjyUDTzC8uDBQ9nAV+gGPvOPk905Eg+O6E+mcMWBe2G/lhmIJpJOHzkBwHEAjgawHYAggDSAtQBeAvAMgIdGPi0AtS6IDZ9+BrEXO+CbGTYfXA38M8nfp5/aBJ6qhymICqGgS8/gkr4N2Kxn5O+r2jdPHmF5mDQcCOAXAI7K8vdmAAcA+AYT1/8CeBq0KOxXUPPxBYg93w6hCBi60QLgRRpfTFYZACkAcX71AqBR1glgI4AP+Wc3gE0esXmYKHiEVZ74OoBfjsGlPxzAUwB+COAqfTCFmo8tQOTh9Yg+2w61IegHsGAcxzHIltwqAOsBLAPwJoA1ACLj2J4HDznhEVb54QcAfjbO79L3ao1o5nJffTUCu9Zj8L51UBuDOgzE2MIaC2oA7MUvE2SddQBYBOAVAMsBvMCWmgcPBcEjrBKGKgRimQwSmQwgBL11cgFkZeI7UMWS9FD09uoT52DovrXQ+pJQKlwbCrShOfw6m9/7kK2v+wC8BuA9t3bmYXrBWyUsTexKxDSQSh+wX3MjdmpqQDKVrgdwk0vbv8HQtGZfawVAlQ7Fr3Ygd/MMPv6VAB5n93SnYu/Yw9SCR1ilAwqSX8KTeTG5ftFMZsH2tVVoqqlCKpP5PICZLu2rEhl8VYRUhPdvhpHQMcGglc2fAlgK4FE+bzp/Dx5ywiOs0ljt+ytP3j/zZA6QA2gAQ5tjCUDThSLEBW7u1Ejpn/E1VqjVp20HPUILg5MCSsE4ic/bPP+DJutgPJQ+PMKaHAQAEAE9AeB1AGQ9zbJ+IGMYaAgGxDFzZgGatpMtsF04BOYY0A/U+lMULEMJYBZbWq/xdfkvSsCY7IPyUFrwCGtiUQngS7z0fwuA47N9UDMMVPl82KOxjghrtyIdz84oTdB1uZWv05fGsXrpYYrCI6yJs6i+wkv8fwCw52hfIJtHMwwjkpYrhG7FruyoQ2ljL75e7wK4jK+jh2kMj7CKj89zEP23AOaP9cvsrFHW+XQGXbffAHiHr6eHaQqPsIqH47gk5q+cpjBmCECoirxFVAZTDFDJTTlhN76eL/DihIdpBo+w3MdcAH8H8CSAw8a7EZ+ioDuZwmPrNgKq+i5nkLsNSuYsRxzB6R83A5g92QfjYeLgEZZ7oBWtr3Gc6kI3bkxK09AejVMMawNba+7BwEoBZbFaGwD0spXJvoivN9VWepgG8AjLPfwOwK+5vq5gmBRSHwyQhQXDMMiacA9+8SdtMGHEXumECJd1hRYtHFzHxd37TfbBeCguPMJyD6Ou/I0VQVVFZzyBaDwBn6qSm7nCpU23iYDyp0xHHEMPr4NC+RPlnzpwLIA3AHxvsg/EQ/FQ1o/WEgNJrbgKsq5e6+jC+r4B7DqrCdFYgpJN33Jh0xfBQEr4FSnmp0eipHV1MZOWn9MHSNmvkQ6DX9txciflkoVQug/ga3jB478BvD/ZB+TBXXiEVcLQDQN+RcHK/kHsOrOJipTfxnCJDiVVjhcXG4bxLAX1K/wBhJMGkgIRBfjbKN8jIqti0toewO78k177AmhCaVlbz3HS6b8n+2A8uAePsEocQVXBfavX44iWGagPh0hq5jYxLI53I1s++SJiGMYlAVW5MxAMAYqB14e64a8WmLtCw2CrDyJH7F0YSKcC6Mv4RJ8wpOLCw5Y/z2TiOhjAR9k9nofJBamo3s8W1/cn+Vg8uASPsEoclX4fNkRieHz9Rpy/5y5QMhkKyN/P8Zr/4RXJ6hybiAK4A8C1VZUVa6BpWLSpEw+tbsMbsQG0fKYKRyxUsc+bCegkl5ylrDDjB5o2a2jszkDzCegCGKxVoZMTZqDTUKR88qscACdL7EiWaD6HrbHJipf+DwfjyTLtmqRj8OASRKGdn70mFCN4DMCJLm/zVACPJDUdVX4ffnnE/qgJBxGJJyGGBf3MLPCPAdibrZpKA0gowNqKYOBdCHEPDGMNaV690dWLRz9sw1sdPcgYOmYFQ4hWKkgGBZo7qQRoy+qkHbFKBXsvTmD7D9KIVisIJA3s83YCwYQBXYX8qWrG8PZCAoq+1UPxI3yMp7pexJ0/KJftXE6D8FCmTSg8wioDwqL/DCTTOKK1Gd88cG+AFvXSaUDXh8X3/PR7BqCseFUdrufRdazc3IuUrstY2GPrNuGV9k6ZctUYCko1U7rz5AaSlZT251ZsUHUgViGQCA1/zp8Gtl+VksQUSBs4/PkYhA7MW5tGy6YM4vTZoALNB6QCwnQ3KQ52DAf4T52ElUnqBHQWa3B5mAB4XXOmIYgiaoJ+PLOhE9HM26gOBrB9dSWaK0KYGQ7hifWbcOzcFmyOJ/HSpk7UBQNIazpebt+MaDojA/ek/lAbCCKgKpLAzMeUIaAIA2ogZajc/UbP1gWnetBA9eAWkmub55euIf3+wcKAJLNdV6aktVY9qGP/NxKojOho3ZhBX4OKeFikhSGlY+i1I4DzWVJm9gTqbz3M9Yhuqbd6mEB4hFUGkJYQgBkVIby9uUeSUG0wIAPyMlcrlsCizh4kNQ3d8SRURUCBQEMoUNkYCu6oA7PFsMb6LN0wmjlY38QpCj6eyJTKkOZCa3pFuNawn5tKmC2+NhoC7wkDCSIjK6qHgLXz/Xh3jwDCMQOvHFmB+WtS2Om9FBasSWO7dWlphSXC0lJbpej4MYDrOWP9ywAWTsDlFLxgYSaceigjeIRVRiDLiIiKLCiymOj3eEZDUziIhKYpCsRerZXh3QzgEE41mGsALcJdITyqadzA5LWE+xnSquEKXUG6IqajMjpsgWmqwMrdgnj1sDDmf5hGQ6+Gvd5J4uCX45i9IYPBGgXxCqVfU3G9MGRRM1lb3+R6zGLjV9RBiPs1eigTeIRVphaXIsiXE3NZYviogKJQMHtPY2LGzHx+HcYJmuAsfJJ/ecoQeE4YWOvLGKBX9ZCOSLWCnkYVK3YPYvF+QRnn2mNpCnsuTUi3sq9BjSq6LG0i6+dyAN+agATVK3kfXnZ8mcAjrPID5Tudzqqcx5ZQ1vlu/Dqfg9tPc7zocV3BalpFpBcF6dctCGDl7kG8fkgF9lqSwBHPxbD7siT66lVyFwcVXXbUuZM763yqyMf9XXaBryjyfjy4AI+wShsD/DPIJHUht6Z3pcC6iKDjPYVfQwCeZx2rx3QFyYqojgp2G185LIylewfx8X8OYf9FCczs0NBfr9DK4nJhyDSEewH8X5HdxB8xaRXa89FDkeEVP5cuDNZc/zrHiu5i0ip1srKDklpP46zzJRwzaqU/kLU1s1ODLwPcfHEtfvm9BjxzfIX8nQL6nMT6LwB7sGJrMUFtx75d5H1MO2g0YBUVASHk8nOh8AirtAnrT7ySVarNIsaKnTlutIxXB3chK8ufNqRl1d7qwx0X1OJX321AZ4sPjT1EZgYMRRaWf5VzqNYV8fj+HyeXenAJlULgtVQUnVoGAVPwuwB4hFW6UKZwm6sGJqC3AfyS3D0irpoBHfX9GjbM9eH6bzXgnk9Wy/cop4txP2fNk5tYLPyDy4o8uIBqoeCpRAQbtTRCW6ozxg2PsDxMJsKcxkDlMj8wBIJkV9b36jK+9eDHqnHbZ2plQirFvRg9XJ9IOVzFwoMTlBM25aFTwpvnEnqYYqjhgPciAGcTWYUSBmZszsgcrmuuaMKKPYNo3qwhkDKGC66HY2FnFqmguYZlacpd1LAkEp4pidmtdBuPsDyUEiiX7B4At5E8jKpR9ryOoRoFN3++Fn+8rF5mys/oHK4cMoQklaMBfFiEY9m1QN2xaY96RcHrqRgeSw6hWXEnIcEjLA+lCMrlWmoIfJZ+oTgWFVu/dmhYBuRfPLoCTV0a1MxIwuoBnDrhNs4mV7UI250WCLBl1UUBdxfiVwSPsDyUKpo46/02XUEjrSTO6sigfbZPpkA8dWIFGno0mRphCBnXOpVjT27jZ5yg62GMoMS2V1MxqDlki8YKj7A8lIO1RfWKH6HYVW3/8KrhbRcRaVVKQUFyHQ0hhQrP4Lwtt0EuqhfPGmv5mAE8mYwgYeguJDQMwyMsD+WAXbkv42cpmTSYNFDXr+MfF9bg8VOq0NQ1TFqMTxWBtGYxaXnIEz4IDBk6/BDy5RY8wvJQLgixi3i1SVo1gzruPrcGj59cJZNM2T0sFmmdxTpaHvKwrlpVP15Kx/ByKop6lwLuBK+WcHqhm3WtKObTxykBMX5prInl52X9ZpZfaeZXqXTFIY32OYbAhSTTbEDHHRfVyCfvcY9F0NPkg0aiq4YkrRpWs3AL17MCbLuL25yS1lXE0LAinZD3ZVj2361te5iq6GId85c4MZNKWtayGN9YINglWsCa8btzJviuk0hi1FCi1RA4KZg0MrUDOu64oAaaInDSw0PobvaZuVoU03qZVxHdAAke3lwEKewpBb8Q6Nc1PBoflEmjbkoeeYQ1tfA29+N7gQPVpBhaKAy2KOj1iuX9RlaOOIwbl050c4ljWXvrnGDC6BEGuYfV1KQAJzwWldpbmgqSZD6Tj9uttmMnAPgEF6N7sIGy2RsUFU8kYugzNFfjVwSPsMofa9hN+TsL6DnqsRcBPVzTdy+7kvuy/M2pE9iTkAjzYUPgyEDSoBx43HFhjUwuPf7xEfdwkzCkpfWOizHb33AjC5KR9mBBUAhEdB03xnrRp2uYo/pdKckx4QXdyxdkRX2apVcuA/DmBJKVU8rN66zLvge7bOSKTQQOIrFAQ8BHgXhyD4dXD6utq4dLAXzSxX2Si3yVi9ubMqgXClZmkngjFUerGnCVrAiehVV+eAjAHwpoVeVjPaqZ3Iihklfg6OGlsVpohJtPUD+mtjHGTCOcAnAb62B92eXAtxMOB3CfIXBGMGEYpnuoGIZUMx2qls/le1gZgqSX3QBJQ9/AmfYeQO6gAZ8QeCcdl7/Tkoi7DqFHWOWENzjr+oExfIeIaB/SneLA8z7cwr2eVwBzjSd6OA6y69fO4ntvcsOJxUxs+ZArvc5gdQXaf7FA5HgjlfOYq4e3fK4Ws9sy2G15Ap2zfJT2QAJ9BwI4wqW5QwToNebE8BOtSqho09L4a7RHDiy3yYrgEVbpo4e1zUnMLx/M5El0MhPETuPcr8IWGL12YCvGxH84wP8EW3qUKpELD/Dry+xKEVkWA58hi9AQuILcQ5KkefS0SukakvoDNXRlN/pdl5RbT2LyowWOaQ2FZWRujPRhVSaFHX3uu4PmfjyULh5gi2A0slJZKZPcsPe5SegnCyCrfJRDz+P9vM8B/0/kMZ5+zwJ85J4VU5/9HEogpTKetw4I4fljKjCzY7hSmluUfcnF/V3j4rbKFkGhYE0miYfjA5ih+opCVq4RVjFMPw8SZI3QKmA2NHFMZgUrZZ4/CZrvNbw6+C92F7/GKQ/ZsBrAxwFcygmrxcAtRKpEWiRF8/qhYbxyeFhmxnMm/B0U83JpX4dNd7dQk5ntPikjsyKTRKUonh1U8JbTulaU4JqHESlhJ1SxJbGUO8oUy5IaK+g4fs2a7d8fpWD4L5y7RaJ9boP2ezdZnuQa9jaqePCsaqkPTwKATFqXuJSnhunejLVeUbAuk8adsQFUK2pR3TbFjWBbWtelCeiR1oTcn89xTtFPOIBeimhh6/BtjivlsraOK5JQHqVXXE8Z743dww0u7jq3BuHYcG9Ejg1Sw1Y3cCD3iZx20GCgVqi4M96P9zNJ1Al3M9tdJywiKTrAjLS0PNIq4v3ZnQPcfwOwI8oDO3Oc65EcnX+G2KWkNltug4L8x9PAJEvrhWMqsGE7P2oGNbN052+27P1CQBbltIIhm0yoWKelcEesD1VCkakNxYRrMaxhS8tzD12Gufr2bU4lKHY+U7FwMruv1HAiG67gBFi3cQsEaqnrNA1SSnWIhxVpaTG+6NJ+juZs/2kDg9odqX7cFx/EB5mULMkpNlxzN7eQluceuoQkt37/C/fLK/cUlADnLT2Uw5X9XREkXCgr/VqKW1VFdGyY45ONLaqGhjvzcLzNLa2rYhBuSUInyQzVj3vjA7gh2uN6CU42uBof89xD1+8NuSwXY2rhVNZfp/QGJ9xYBNIiK+pgIq1A2sALR1cgUqMgHB8JwH83z0TY0XAeE+SUR0gIZAwDf4v1okvXXOk5mA9cD+h77qFrIF2q4tvYk4OFXGtI6Q3ZSIsarbqJG8yGFtRV+pbP1iKY0M0A/CYAv3VhH1RZcBGmODIwMFv149lkRAr0bVeEmsFsKMoKpOceesgDQZZoybaKSATyCxf3RykUF8oO0/0alu8dxIo9gqjr02AMz4JfuZQXdt5UHvIGqTkqPixNJ3DlYKcMupNhMlEoWsqE5x56yBM3cRKpE747xtrJ0XAtWUH+DJD2C7x4VIV0CX1pOeGoXvKPLuxjbwCHYopCoSQ3oeD2WB9WZhKSsCZ6/0WD5x56GIO7RpI0Tvg4l/+4AQr2X0YkRS3CVu4ewJJ9Q6iMjFgI10mPp3DIfopTMaO9WfHJfKv744OYrQZkHtZEoui1hCZpacbEnpiHssMtWdI20lwnSZpbbuBbXCkAXRWybIddQsJGFiQsFKcACGOKoVoIRA0dPxrslK27JirQPuHFz3RaumEg5bmHpQoig8QkCgCauIcTZO2gzP7vubQPUrP4Av2HUhuW7RXEf3YNoHZAszaacMOSc0PCpiRg8E8Krj+UGMRTySHUutgJZyyY0L2aMS2/okBwG2sPE4p2llZ5nX9u5no6Et0zeDxUcFF1M5e3HMz5YDMm4Pho3//mALk9AE7u2pncAKNQfJ2ISdWQSYaELNvZfdlIVgNlvr/G510IzmH5nbKHQtaVouCWWB+uGOzELMU/oYH2SSMs6+qhj4skPdKakGz5e7g5xeMsyjdWNHKt3FHcn4+slGJhB84/o9U2Oz7PiZ6UPlAI5rAEzT8rIzoWHRzGPm8lQNnwGb+0/293gbBO4mRZt1zZSUNAKEgawK+i3TKlgdQYJjp2NWl6WN7q4YThXc683pNr6u4aJ1mZhcJ3so7UniwPTMRRLJzLUjl2rOJseTdA5yCF/dbP82PxfiHZTZoTSe9yIcVhOwCHYAogJATeTScQ03XUCHXSyGrSBPy81cOiYhNndu/BpS7Un9BNdPHy/16cJEmKC8XAX6lUzeF9UqlY78L2ybXclxJHKTero3W4AauijVilD7vUiqysoVFATvHhuWQEqzPJSQm0l4TiqJdcWrT0gI+YWd0TtLK3L2tyuY1QlgA4uVhXurSPC8iiqu/VsHTvIFYtDKAiNpKzfZdL4n5ljSohpCjf8kwSTYpv0kM4kyqR7LmHrmGQYz5fHEdn50JB8jDf4QajZN25CYqXfdThfeq+/IEL2z+byp/IyqLOOq8dGrYK/D1VgAttbUFGixdliyqhYEMmjUWpGOonaWWwpDTdPfewYLzD2dUUY5pMPMnxLQrsuwlqaeYE6sJTKKjh6zH0HyItcgujVYrZy7CPFyoKQSWTVllCg4GQUGTNIM3NyYxdlQxh2d1Dz9IaE15my2YtSgO93NLLTfLcmTvd2HG3S7EsCvBLvXdyCSkviwT+GE+7sP2yzceqEyoWpeP4R7wfYUGpSJOPkiAsa3KpZPWGIPyVPhj65DN6CWMRi8Z1o7SQYvf0ny5uk/Tr7UiyqoMbgXE5Dyj4TsqkbGGZbmGh2A9lCIOS8VQVK9MJtGkpKYNcCigZwiL4gypSkRTeuGoZBj4YQkVL2CMtZ/yHJ5obdW/FwrnsJrqBXbiNmNNKIpXuFIL5APY3UxwoJ6u/jtxCOe5WsFJqIdiNXcOyggqBfl3HC6mojF2VgjtYcoSl+AT0jIH2V7vx5rXLMbBqCOEZIY+0tg1yn8XZ6aWOT7mY9iDzpmzYyAqmhUJmzyu6IbWybHEJynovBK3loMGvy+43KlpVP2YqPuziD+HpRBSPJYZQo5QOTSglZYYagFAEquZUIN6dxKIrlmDwwwgqWz1Ly4IvcP+/ckAfl6i4gaPZ0rLjXpe2LV1Bkp0h0qJ294xCLSxTsLAkYfDPFtWHtyheFevHg4lBPJIYwB3xPilaECiJ6FUJEpYJIqdwYwiJvhRe/+ESDKyKeO7hMO7hhqnlhCUuFi47SSc/zlZnITiA1BUofrVptg9v7x9C1dDIWKNWZYXCqaB70mGwITlP9eOJRATn9q7HZQMbcdnAJpzTsw6L03HMnUA10bIlrBHSagohNZjGaz9cLGNa09w97AfwFZQnfg5guQvbOYulo+2Z9y8VuF0q7P4I5V+RW0glOhTD4nysZZbuReOFk2U46RDUqVdRcU98EF/p34iwENhBDUqXkCSQSaiPagdLCSVLWAQip1BjEMm+FBZduXS6u4e/nISkUDdxuUuF0U7NKx5zYduUywbTyuqvV2WnaI4VfljgtkulM/cIyGqaqfrQo2dw+UA7hBCon+Q6wbInrBFLq5ncw+SIe1g5/dzDbtYcL2dQE9hni1SfR1144IYVVD2kY/G+Qayb75dddRiFWoezS2mlUJdifMN5VVcPdSEOHfWyCWrpo+QJy0pa09g9/L1LDRImG27UHDqV6rzvQhLpQjMXi9Ib/OkRl9BMbygENazeMOnQ6WCEIouYv9nfjn/G+9FYAjWCU4qwCIa2xT18/cqlGJo+7qHG+lBTAY+44F6RS1hney/ugtzNDiwgKMt0iLQsWFPgtsOl0K9QB1ArFNQpKi4f6MBt8T7MUwNl1UuubAjL7h6+Nn3cQyoPacPU6pJTCGrNRE8bCrWCSMqmUehAtFLI7tD0f4tSa6GYVQpuYJWi4ov9G0fIqtxENMuKsLZ1D5egn5JLm6e0e/ggphZIAhkuZI/bsdKFPokzhQGkAgIb5vpA/7esRBbaGZpkpycNASFkQP3bA5ukGzhfHc6uKrdZU3aEtbV7SMmlSzG4dkq7h24U4JaaEiqVFrm96vaBS+oN0iW0BNxNxdVChRDrMYnW1U6+IO6M9ePGSM8IWZUjypKwnFcPh6aie/ieC5O7FGNy1ASjEDgFsNtcqCvM5rZFXNDGIld2Ui72PNWPl5NR3Brrxwyfv3wnfTkTlqN7+MGUcw8X8wNyqmGZC8SiOJQBkSVUDCtIdyGbXvZCnEhoMDBbHW4r/19967FJT6NOlM+K4JQjLPvq4RRMLi2WXvpko1CrsdEhrynpgtROQ46/FWphyRXIiYJO6fuKD8vTCVzU14YuXZPtuUo9MXTKE9ZW7mFvEq9fsQQDq6fM6qHbksOlgvUFNm2tc7BYkmxlFYLqHH9LlhNh+WW3GwV/jPbI5hGzpwBZTRnC2so9HEjjtR8sniqrh4VOwFFB10f4hEzE9Vf5pMU6Aejk3KnxojJLb8JCtgmHOkUrCu2KPaHpTjWKipdTUbyYjGGBLzAlyGpKEdZWtYf9w+7hwJoIQg2Bciatoma303UJVPulpM+H/27D4OoIKmaFJ2KtO1Fgg1F/FgJIu5DakA2pciEsjcw5oeDe+AD6DQ2lIW7sDqYUYVlVHhLdSbx19XKkoxr8VbkenCWNQidgzuvkr/ZDDSlY9vv38cZvl+H1K5egd0X/REj5aAWSsZJl7BZ60P5RSLZY2y4YBv+cpfqwZyCMJem4JCwqaJ5KmHKEtcU9DCK6MY62J9oRqPVPlKtTFpCWVZUPiirw9i9WYMOzHWhoqYOeNvD6FUvR/U6vtLQMUlQs0iEUKO+czuKiqUV8QDi5oGNBoTGwrCAJGJKJIUmYv0V78f2BTbgu0i0D7xWT3PjUbUxJwiLQXPOFFax7dCPinXHZ1MLDMNSgCuFXsOT699D2dAcqmZyC9QFoSR1v/GwZepb1o2p2RTHdQ1EgsTgRXgDFI5VCLaSiXEmdktLUANr1DH481IkfDHbgmsHNeD4Z5VXBqYUpS1iEQG0AQxtiaHuiQ7o/HjgNpDmIlTeuxtonN0qyMqlDxgAbAtASOhZduQTdS/pKVel1yMGlVFzIdcrl9vlLzcLSOCn0vXQC5/SsxXVDXZijBrDQF5QWV6mJ77mBKU1YNNGC1X5sfKET0U0xKIEpfbqjw4C0ogY+iGDDMx0I17KXY9iuWX1gxD3sKr57ON7+h4MOAfNceVT5YLCIaQmFrmBuQ1ZzZFJoHOf1taFX17CTLyQn9FTMNDYx5Wewr8KHwTURdLzajZp5lQjU+KXlRe+XoOVQXIhhd5DcZCppojQGJ5ikpSU1vPmz5ehZ2lds93Cs6HGwWMIuFBgTERaLsFxZ8dXJ1BMCO/sCMin0wr42dOuZKZEUmg+U6XCGNDHXP96ODc92ItIWQ+/yfiR7k7Jhq4ukVdrRTQMyjtf/3gA2Pd+JUH0o50LEsHsYhJbQsOh/l6J7Ca8elsaccJLbmemgkzVWbM7yvs+FbZMmvyvie9VCwcOJIVzSvxGduobWEuobWGxM/Ug0TdQqv7Qo3rxqOdSAgkxMkyuHB/xoT9TsUIX45oTMRZrShCWGCavt2U6Zp0ZJtaPBtLSkaOKPluCAK/dE0971iHXGpQb4JGJ9loaohR5UNt2ruiK7m3mTVVAIfG+gA7fH+9FEK4PTxLKaPhYWTzxfSIUaHD5df7UP8a6EtBxI5aF6XiUUn1KotZXLnRgvxh3opXNR/AqCdQHpBlOvx6H1UXS83CXfG8t2pHuYdtU9FCwb7GYt4r4oHBvoH5JGTgaFvdi6ucBtDxSqFFqjKLh8sB23xvtGutpMJ7KaHhaWBVYrStYe9iSl5TDn2FnY/eIdASWARFdymLjG/qwmyZQzOR5a6CgS/Npq1UozBPpSPqR1BcKiLmcHuW3+kIImI4W+5f2AX5Fu8eq71yE5kJIENJYjlO5h/RZ56oN+sjdaDmlCZFNcuoy2Tsn5zkEqzwmNMUascMb5Gw5/m8NxrfHkdykcF+swFKAyauDQl+Kg/1ssrPQ4s91NUc8xa84bnFhG5OSHwOf7NuBfiWHxvXJTCnUL04qwtpmETUGkhzL44F/rEFkfw7xTWjFj/wYInyIz5cc4Ef8C4AmeMIWOJXOqtCnCQEpT0J/2odqv4Zw5XZhVkUQqk9049vsF0kLFdT/twYrHulDVMNx+XUvpCNaOjayc3MO3f/4u5p08Gy2HNqF6fhUysYyU+BGqGMuK2am8sjeWVCGVicNJxeIaAH8YJ6moHBTvJuuKGlC0bMxYm1CQzM9+BRAWYV2+XzD4S9SNOW0AjyYGcUusX+ZWzStTpVC3MG0Ji0BBZ1+FCn9VBTrf6JZL+DMPaMR2J7eiaa96ZOIa9LSeL2lFWE3TVXQlAqjwaTilpQfHzerFTrXRYUlMy2zaBmEB9Oj42fIYtADVCnIsr8JXUJTHJK1MPIP3/r4abU+3Y/aRM7Ddia3S5STSSkcy+exDd6Gxg1Mg3hXte+qck6BruPW9daMR7Oj7JlEuRYUPAs8korg91oenUxGkDANzVf+UTlnIB9OasKwTsWJmWFogHa93Y8NLndjj4oXY5cLtEetIjIW0XAHtKmMIdCQCOG5GHz69oB1zq+KApiCW8knXMNfhhCHQnzGgVqWhdOtuLChsda3UkIpwQJXKGCtvW4O2pzqw3YktmHtCq9QiIytsnK7itAaZmvNVP95Kx3HtUBdeTUWhGYZswxVUxLQnK4JHWNYgNcmsNAUlca28aQ0MHdj5ggVIdCWgD3cBLipobtOg7Er6oQoDp7R046s7t0FVdUQSWwLlk84BTES+sIrqqkpJXO/d+iE2PteJOcfMQsthzeN1Fac1Wc1WfFiWTuDi3g1Yq6ekRUWxKxoTHlkNwyMsh4A1ZcQH6/xYceMqSWILz50vLQapHaUISWjpSNo1y4U2k9QEhtI++FQdBzUM4vTZ3di3fkgG2KMpn/xMqbrVFNAPVPuQ7B8mrrZnOjH7yGZsd9KYXcVpCZ1LbJZxIminnsEOalCuAHpEtTU8wnKCAZmvRYmT79+xFh2v96B+p2q5mkg5TKS51bBbrZyg6aH0cALmOCYjfYW+2pkIwC8MHNrcj5NberB3/ZD8Y0KuCIqSJattis0rVJk+khpIbeUqbseuYqIcXEUKuvsVNKk+BJFB1KXNmit+QaHAsITMybJqUYbJ6oK+NmzWM3JVcLqlK+QLj7ByTcCgAt0n0LeyHwMfDMpMeXJzyGpo3LMOdQur0XL4DGlhmOSVj/tjrvJsTvrhVwwc2dyPE1u7sV89xXaBWHpLnEoIWW7yaU6MpKLfewEsQSkih6s4+6MtclWxZkGVtLbctFBdy9UL+xCq9WHzphjujfbj0whilhpAj55B0jC2SVrMd7WOipCbFJ8krDYtLQPqJqqEgkWpGC7t3yD3M90SQccKj7BGIS2aVGRp0RiSOlI1fpkZ//49axGsCKBzUQ+a9mtAzfxKaXVlog6r9AKSyCjDXotnkIaCmKbioMZBnN7Sg30bB0BdOyPJbeJUx3Kbetkvj/E9AFcB+EnWA9eBirCAn7IZjNJwFf9zyxpsoFXFo2ZiuxNapOY+rcKOgKt2U5H0sI8kxihGWOmTdZJmuRHdNz2jy+3Zs/Ll56t8UANbPk8LCdQTYNWd67Duxc14tjeOJ/xhfDxWi1NC1WhVfZK07FAhEDV0RAxN/t8KOg3KTJ+vBLAik8DfY314MhmRpTUmKEZFVtWAMTWaRBQbHmHlCyYdc3DXtFbJ1UMqql73zCbUzatG3cIaueRvRTqaQe2ONWg9ohnVLSHozVVYt0bDl3fZhHN32ABo6ojrZ5tXOwJ40mHqEqv9mBtU/NV+mLoGqAsUPPzHJN75j4amGqWEXMU0Vt66Gh2vdqF6u0pZXE0gIqc6xQVnzEHtjtWSyNK5iIvndLAhILdLGf3R9jg+fHAdNr/RK7/TuEcdFpw+R2blJ3pSI/ui+GRFcwixrgQ+vH8dNr/Vi0CND0pQRbwzgZ53+xGqCaAurGK5lsDrAzHcHx+Uci1JG5kM6hpOD9Xgk+E67OgLSuspYxhbJXySdfVoYghXDHVgRTopFUH7LalnspiZUhmE6pFVHhCFyoacf/sJcAvkSsS7klh89QqZ0GmW0pQ6iMiImDKRzDYuIV1fmlC04ojZNTjzCzPwmXMM7JfuRkoIpChr3XmzNwC4NMduP+SW7QkrWdW0CnR3GzjtYxGsWK1jVqOArpfYtRpKS1IyXUI5BI3hYuuZBzdi7rEtqN+1Ri5uJHtT21xTafU2BrHukY3DvSibguh8swf97w1uITgDqJxTgbnHzcKsQ5ulG0+WVqwjjo7XurH+8U0YWhsdfhApYjhdI6hKC9peokXSLWls6xLK1TsD2DcQxvnhOpwYqkadooBSO4cMXSZ63hrrwwupqHT9ajxSkljVnq3GfHR4hDUR4NTlje0pHL6TgSdfrkMq4UcyYtitKivezqM+bhezrs7QgOoWBZE+HSd+LII3lmvYfraCTLlITgpIi5UIigrTW4+aiXknt6J+pxoZ8yLXzsgM69CTyOCa+9qw5NfvQTcMyVEkGURuoUk2dF3pIUIvqhWdf+ocOZ7WPrQB/e8PSXkhasBR6PinEUouHbmLRwQqcWa4VpLWA4khmaFOCZ9zVL9HUy4RlucSTgQ4OjtvTgBPva/h1psNXPBtBakV5L9l/VY+dhF5IFAVoGK+goFNOk46K4LXlmtY2FpGZEWgdBKfItuNkWW15v42bHy2U1pIc49vQe0OVfBX+hHZGMN7f1+DFTeuRrDWLx9yJudYLSPpilb6ZCCdXMJlf3xfvkmkFmoOyex/N0QJ6SY1S3kX4J10HC9Rsif1IROKdPMCXsKnq/AIawKRyQCz61V882dx7LKTggM+6sdgmw7F2ZCk+NVHcmxusWFgrT8IhOoEVq3UcOmlMWlZEVmVkhs4VlBKSVVrhVyRXXP/BrS/3CWTUUllgioR+lYOSitLBtlzKWxYVi3ptc3fXIJZ+1erqKi1PYHK+DaUJDzCmmBUVgAbNxq47oYU7jjBj5o5QDSxdXxEPv3T+LU2ID7LwnTYZhaEjCsqGqCpfhXXXZ3A1b9KyHjKDq0KtCkwS0ZKgMKqlGsm4tK14eLtipnDDXKnnWKsB4+wJhqaBixsUXDXIyk0fB646puVEN1iqxUoIwWodUZnxUe0IzN94kYjLQ4jORmDVhL9xiZ/q/E9X6/64If3C/zwpigeeDmFcECgvlZMCbLa1lUUsm3byFseUU1beIQ1CaDpNneGgt/fncB+z1fjlECllLod+XsCUOsN1J6Rfr/27PThaq1xuJ4UO4ow+tJt6sM9N/gyoQ98WPWogWejA6ipF6gKlNZqoAcPpUpYe7Ka4oCtX5zKKSaV7NasZFd/B9IdYsmOtCW3qIkbCaxgwbQFLKoWYx0iU4soZOmQQrPcnKYd/BmFt1fPOtrZlB7n8/46WJ/JTImpBdDI+kWjydqSaNweAFr5OyE+rx5WIG1jGRXKUN+6XlEBamoFVD8gAgYUq9UQQoORwILuPwY7h570DSghvGRoeEn4AD0q/In/KDPqqkVDsDUlZgyIZK9uCF2X55G2nD9dn75xnD8pgVbztazl78f4vmYsTUzNRG8ff8/6/zB/rpvvo873whTBS/PngnzNGvl9JyXRseJoHpO/zeOz1BashYX/UnxedGxO1G+en4/Hto+/T/c4nwqe3QGcAuDXeXb0nsv3cJNFmDDD1z3A99nPx5Lie+2EWr7X/Xycad6ewdsJ8Hk0suJqriW8+Tw2NnM6jcH7tpu8AT5O8xj93MSjt1BlXjcI61+8vA6e5CZh0cHO5oOnCbwrD85nmEw28mfDPOHp/68AOIpv7iM8eVJ8gVJ8EYL8ebrwd/Bk+yy/v4E/F+DvdvIApptux+cBfIXJsY2/N4NvCB3bGZxa4IQLAFzCQfHRuqms5+1dC+AB6x9o6T2gimG9qq2xlwjiIX+rXpnpVlLQ+fxpBV9FMDBPb/UJJWloeFAf1iG/NMf5H8E/7fgCgC/xgF7P19M8f1JPvRvAd/lBYiqEWieN2aHGnLzmhNZ4MHeySN9PAXycP9vOk0Xjz7byYE5wydH5KBx3MAk9k4c+2cdYeFGz9TSkY+yy/C5YItksRTD4IUTX/FMA/p3HcVGy7zn8QH44j8/TGPsZ77uH96fx35ptEtM9fG0/APB7AE9b/kZz8yG+X3TvzAebzudDxAh+MF3M9z0baMx8nedxF9+3DG+rkknPfPBZR3WC3yeBxe9gkgnrPAAHAzgLgD0p6y0AN9GKL5+g4EFC37nM8jkaNM/x5wlvAjidCYEm1ULbdv8M4FGWytX5Bh0C4Ju2z9FNvY//Zn9q/gbACwAOBfC//N4qLn2h7S5zONcjAfwfgANsq3n3MilGmAB35HPchxrz8uswO2ERYtCdHuevAjiNvq9UGF9hq9R+/o8oQrylQlBxyQt8bJc5nP89/Df7bq4D8Cwf1xWW8/8u7381P0D244FKlqQV7/E2TUvL4Am1A5NeNQ/cb/EEPRnAJ23boJrIG3miuSGQdwyTFfiYvzrK5+v5gWk+bNfxOdDE28v22XfY4g7y/Wy1bGM0bMfkDT6mfAjrL3xN6Pr/Dx+TiTV8/+ja78+WWyPfI5qH32BLzjzuM/lzl3KysRW38Th4n5VVc4G2+QKPmR/Y/hbjeRiwjYcwjz9TG78guJk4Wsssbw4AMOE4WSm/ZHLp4yfUkzkSR+npfJflu208AJzwV7ac7CBm/3KO03gNwEFcZPyPLJ8hArmfLQqwu/NZfno5QWXrggYbmBTpKTuCXkPHIb4QflfdiJhBs9/xXpxje+rJ86cOKuv0DL461I1uXUNoOAP1z2z52fHbUSbvWzwxPsUWsx1n2KyI/1isajuaeVDvwsRODx8TfbZ2WURij8E9/NNCinR/tre74zZ8ha/NPfyAMV21HfiBZY7lKD80za46QX4QnswkQOSSC9fwg5BAN3nvLA/EbPgDP7hN/IitLxMXsWFgTUPe0UFK+mw+V1iu0Xiba9zJ48XEn2zHaJ87D/I1O7uQxFE3U8l1B81rp4YA32eyIp/6oyZZSVCxsY9qJXJ2zM0VLyDXywn/zU/cbOgbpdnlAXzBrUk2x+cgK/DT5fus807YsszFoE4oL6bjeDAZQ1OWZCyH85XHSJ+mlcWoYVgPysn1BVteZO6P1jMv27W1W2e5wvtkSf+C/08uJizn31fE8Ufk9AnL703sVuWCaY1dm0dcSdhcRpqgZhwzF0K2ay9GKblyArl8VtjDEH8H8JLtPQqF2GGfnwk2NMYDeyxqq4YpNjzE44Iss4Lg5oBR82hTdTErDUSYrLY2QRVAT+rDdXfZ3VYzZuIEM8bwHYebTL794Vm+l8xBsLTNm23vXZWH+WytCYRTI066OFRzNmAYsudcFhZwOn8RMwwsUHzYzxfA4JYLFrKcv73H3h/ZinSCOdgyLo0b0xrbeQJXpMmCFA5EnUv34ST+afcCtnm4OLz3FP8crTbtUw4dqf8rT1cy29xSHD5DLroVTr3c7EPMXEAZD+zuwGhr1FePpRHHRBCWGOW9M9l0JovpRPatt0J4Zgjtz3ch3h6X2c5ZtptrAJoT9laHeInKrpWTCWw+XZ2esufb/H46/t8hf1B8wLQAHPvNrdFS6Nd1WTTrAOE0UCj2NV/xYx9/EENbxoo5SG9i9xY2wrjfZvXkc/75wseD8mB++p5usS6znct4utA4oYKtKfuq6C481rLhfnbZx5MQQpbuD0exssGuIG3f6gfVZXHdsyGf42u0/W51xU24KUBmPyanhx1lB1zOgf1f8wJQQXC7uth+QUz2PoX9V9OVomDuFhiQ8iLtL3Zh09Mdsig1x6XN1ffPZ1l+fcbm55sX8JEcx+00MD5j+/05XmnJF30c8LQvCEg0ChUPJKN4IR1Hg0JqlFmPzYRsIxaEQIeewWotjYptb+M8Pk6KnVgxyynwPw4Ccbr+u/PkNxdIHspjlc6tCfQFTgH4Ni+KWEETJht+yu7geHEVv7LhBCbNqy2xTGv8LN/5Z78vmu33OvZYTNydpXejm7Dfu2iW2NXPLWRqejIlG8NaxfGfe/nvFNh92foBkvZQQwo2PNGOJdeslBK66tZ1X05xsWxmrPl+vSU4Sfu2Yn/2+Z2ug31fzRwgtWI8ap9v8XL2NqBYOe30X8noSE2aDY5uGllm72gpPJqKypblNiKhJWZwDI1ib1Yc5ODiigItLGGJ0zj1DLTvx034ecXK4POitAb7ymE2V7jYMEnqTzzmrDHSubaY21geEIbletL4fJxJK8WGgdPCU7FhH7oBtnoNh/CEazspBIZtcmU4lvIA+/9mUudWkFpHQqDtsY6RrsS20ouxLGM6xUku4KRVKy605YNoWSys+Q5ByVxLHMQc2fUXssQXmhUVL6TieD4VR+MW8kEuEjHJjVQuLRfI/LJ1I592iG9cxEvfJpQxEsr2vMq1hF37NrYYcgVfjQJdzmw4nZ/gN1v6HS6yfcY8tonEnhz4fpMXgzSHFVhHq9sB9nH5WbagN3As9UB2w6/glcDREp6Lgf/msfAOj40Ozqk08/dcQTEFpwy2cGZZ4ktP23OK9JQu5Wrnnd4qG31qyYLqS8zAqHUjMTZN7Rnfv7DENxJZJqzTCkpilFWndWwer2BrklzTF3kSmTfvJ3YTgQLn9PKNo5+9bVN2ko/w+duX939lOf/4GAlL8JJ/pUNMMJf1W7BL4AAzh+wa2wKLFeflsZrnNmjsw+YyUu6fFQfaXLlssD/FAhzIT1pWeCv5QfSKQ/xyIhDikMtMds+NYnCM20F31fb752zdeGvZRam2firZk0LTfvWomlc5rOm9NewWli/Hcfuz3OA1WczvuzjeQ08qJzhZd04rSCa6mIxu48z+Q9klOZxd41U8say5MJLBSOebVCkdZrvTag9GOX878azOcv7/4gfKaF2Y7dtbxXk+OzIRzOHculzXxyzTcBNHsUt0ByefmrjFtoqrcob2RKGF8wcXcWDfxDu23zHO4/o9J4luz6VPZjxsV06Svn2UNJ5i4BecTNvKFS4z2T2d4eZ9d5OwzBo2K7Hc7ZALs6tTcibFsmoXVkvlTFvTAP8Y3C5/jkn+pMPgqOZjoYCxE5wCiU6rbCaSnLz5BYes8w85D+VH9oDoZl3DYYEQjg6E0GMpgmbYzzWXFeSzrZZa8bhDWUQNnz/dk1wI5DFuKJHQdKPzGR9uwDyfIV7NvYBfn3BIa/mcrfxmIlIsOni12jyu8xws9NMcss9HQ9Dy/34mMPOBYeJaW/mO23CqH7Q/h00XeLzJqdug2LkxNHif50xd8nFNnMouifThKdueXMHdv7YQkfUx9C7uQ0Vr2Ixl2Y/RTPt3gm+USX09xxasQUl6ImXDGnaprAOdvp8P7Emc1tq0EVChAbHsucEqGY8yq4qtH3E4x2wdpkY7//9jcqLJ65RgWIg/vpwt1mxFuG5jJ0u5yxfysCjqeWHALFkpFuosY/0MfuWC4JVM+2r0aN+x4yFLNr15HHvZEkrd1OUJ5HFMr/KCgz35e9wotmh6yPLEseeFfMMaDKWuJkZKx/yzZyPYHBzpcjLGi+zPw227mEtHnBB0CLDb88WOGcXKymYZOZ5Hj6HhtGAljvKH0avrYwoiUUcWqohWxn7+W63UWlCI6Z5ga2JL5cK2GM+EOTlLWdWPLYm5x/DnjufXSfzTvrT/9VGujRu4lC2bB23Hchz//ziHlevzLFn3471ucYcHjuLS/f2mQz5bPttax+U6FEIAnyPF2UpmldAOzfKTfPrhTqFb8FsebNIlTHSn0HL0DCw4Z47sZVcA6492XudxHZUdTnxBSahWVI6S25NtW9u4aXSQA4aOndQA6hVlmzZSuUD2dq1QMUNs1X4qlMf5G5x97WQJ5TugDRdinPkgzJaD3UqhuOO5lvKn57gm8Sl+Pc4/f+7wPbr340kjMPIcf1+1LAZYj+Vp/v/TnP9l/97Xcmw3n+tWY7vvaYcUk/EQ1ifY3Zzhwhh4YJS8tUm3sAwb256XpYxjpFGontBl4wCx5dt25tJzLJP68jyvTVlMdScX+W9cyW7Ft3g5PRfsZrBjvgIF26vFcFuoLAftdP4GWVYzhYoFih/xLQXso7mEJkz5HDuyXTc30hFMOZOxbPcmPiZKvHSKXd02ir7SAyydYwWpUeSDrVSr8yxh+SIHnBePUrq12MHK/29eXRvtWJDlWOSD33buG0e53sYoK7dhThcZcnhwj5bM6kR8+3OJWEkQlinKlmuSPsTmpWELfNPS/0doWFDcito9WaacnURyBU6rx/AkedUhP8efZaKd5xCAv28UF8M++LYJOFMawyH+EE4NVqAru1yo36nwlS4P9coj68pyE2vGcP4vOTzVswXF7e+PJ3gdc7iX2Qa5wuPkUzzpKC3ExA6WshY7kTmNSXuKwy55Fh8HbBN3tPien0t14FBh4YSfOoxd8/t21Ixy3Y613csNtjy7bN/L9p45fu/h8UYSQHbY6yNzXZ+D+eFjsKLGpAbd92EZmdMcqsivZ4ZeyqJw9PRxsgC25xjXrWw+v8TJgAc7BFNn84rUg/y5KGcyH8xpBOCVuErLfrOVnPyes+8/l2N1zSyOPYUv+vYWMr6Oj+/fbIXpfNxH8/WwYptiV80w8IlgpUxniNPy6BYEeTFgTwfJjjl8/g/w+cf4s4dYdId+zMexlKVzslkyv+F7d6HD+Yf5uu7lQOxz2PJ8itMJ3s0RWDWX2o93GOR/Zsvbnj8333KdH+L369mq/amFTC7mv7/iYHU38vUwC5ytuIGX3x/j62POhX15PHzaNkYVPta7Oaa5xPLQreD4zrctq2FnsVXyikMYpIpXi53ECr/B1+IOducO5PtDlpsVlzChKHzMNPZNvMRj0kwnClq2Y1fs2J4tvZhFNVbn7+xlIUqzrG4WH/shFlFGE1/j9B3rolCGt3GQZWHGjGdNmh7WSos20iaLTLJVcbSdB8+3OUt3M18YjT9rSvM2hJqCWPfgxhfeu2F1Y6gpuDtvr5N/GvxZUyXxZn6afIcvcjtPnBk8MHqZOMiayoVlnNdyEefwZEM1D6rzcuhBmaBBsNJCmovsAXzSsfpTTTM+6g9vpenOxPs4n4OjSmSYuhgbxk2XR3rWvpVJ/qhWKD7+XIxzYCo5WdYp+GzHCiaW8y2lLcfzBK3hh0I3H4MpfT2Hf+/j75nqBVYE+DzMlcgNloGcsSlnmh3eTUT5vTO4gPwSJo2YpZZzPt/jYxwEAL/BK9EZHhfmWPPxfWzk+3MYn8MuvGBgJpi28fmZksTmw3YVj2Wz3OQkzq3yWdQItuPj/Jw9544n+s18f9r4nprXNcyk8CYf27l8rXssCaJBJu9KW6zqVQ7m24uxD+L62QZ2/0z1WVM5toW3aT4szHug80LKeiavNMcEzfhtH881815W8AOJ5r1h25Yp8UwPm59PdufnvXlwRSza6ymL/rWZDf2hJXDXbYlFpfmCycTCUFOwfv1Dm6pX3rAqHWoIDkHIi2LqUJvyqz6+OGZsIczbjPFnAzwom3gQmTc7G3bmp/cdOTSl7DiQn1Dm4BG8/wG+yR+MVkNFhPWb6iacGKiQuVgWWDXtE3w9tzr/sBCNccNQLo/0pN/MJKtrhUID0bxWpk73TL7uo53/rkzst1vOv5EfDCYJarb7qvJxNvE+7HlP4M/szN/rt1i6aZv+vGK7t6Y2fMC2wlTN19S0GCvYUlrvUI4yh+9Nu0Wv3ZSPVvme1XHqSpKv1458/8yxnODPBvl4qvlz71ssyiYmA6vOeYgJjsakfXbO4Jf5efO4TH32Ct6PqYtuShEn+PeQ5TqBj9VuxTlpuvfwPDUtUfOa+CwqobBosPt4Xg1azmF7vm69lnuYsWwrYJHLtm7L1Pmn+5ScVMLy4MGDh4lCsVcJPXjw4ME1eITlwYOHsoFHWB48eCgbeITlwYOHsoFHWB48eCgbeITlwYOHsoFHWB48eEC54P8Dk+ithcbNOJUAAAAASUVORK5CYII=" onerror="this.onerror=null;this.src=DEFAULT_TOP_SVG;" alt="品牌Logo">
+            <img id="companyLogoImg" class="company-logo" src="data:image/png;base64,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WA9m6qsm27fv26dDSz3drKfYgVOG7fQaNSjbsb2u71LpgiNg727fvm9fRzratrN+a2V17W9BjydGR9je/G3Vu9dW1tQ/XlVd+2elhf9NRXXdA1icXKyjsQ/r63W050WO8XrK9g37Plfx7juF5eX/G1u5sVbTX9jx+mH9EilgBzQ9omJz5SlbNnywsrp6e03N3k16BAPyN/jqj/jOip1172zfvm9fR8V/sGv3FpVfaXy473388W5dHN5eV1et+txYU3NQO662A/BQzr5921F21a769YrrowsJPRXVe8q1rd7fubNe+ahXHrCMbhi0Zm1PhWmoX7aoQHur7qrQ9krn42fDPq5/31v29katpy64o96bld6H5wsrPt6zAztzm95vLdcnv4aKr/y03tqnlEbL1/puranZpjJU7d37iebt3LnzkMqFcmqx7lmpfUrlVxr1yr8Kcm3fDn1s396oNDat1rumplZxAr3ygd8MX6tyqDyqVy1H6wb+NVpv1RvkKPPhqa58vLVMbRf1Kncg/9C4ygKe76o+tB5ahnrlpW2gelQ5FKZedQr8Gr1/VA4t38dT7zVbpzt2f6xwHz8fL61DOF5att6riufjFW+YsMGKt2CHztGAowFHA7FqwDFYHWjMyXY04Gig52jAMVg9py0cSRwNOBroQAOOwepAQU62owFHAz1HA47B6jlt4UjS3Rpwyu/xGnAMVo9vIkdARwOOBnwacAyWTxNO6GjA0UCP18D/BwAA//+MKttEAAAABklEQVQDADQAxaJHfuVXAAAAAElFTkSuQmCC" onerror="this.onerror=null;this.src=DEFAULT_TOP_SVG;" alt="品牌Logo">
             <span class="logo-upload-btn-badge">📷 点击上传Logo</span>
           </label>
           <div class="brand-title-wrap">
@@ -1559,133 +1594,1095 @@
       </div>
     </div>
 
-    <!-- 🏸 羽时代小程序风格：顶部原生分段切换导航 -->
-    <div class="yushidai-tab-bar" id="appTabBar">
-      <button type="button" class="yushidai-tab-btn active" id="tabBtn_schedule" onclick="switchAppTab('schedule')">
-        <span>🏸 赛程对阵</span>
-      </button>
-      <button type="button" class="yushidai-tab-btn" id="tabBtn_leaderboard" onclick="switchAppTab('leaderboard')">
-        <span>🏆 实时榜单</span>
-      </button>
-      <button type="button" class="yushidai-tab-btn" id="tabBtn_rules" onclick="switchAppTab('rules')">
-        <span>📌 规则与契约</span>
-      </button>
+    <!-- 📌 移动端视区 3：赛事规则与奖惩说明 (PC 端平铺，手机端受 Tab 控制) -->
+    <div class="info-grid mobile-tab-view" id="infoGridContainer">
+      <!-- 动态规则由 renderRulesCards 自动填充 -->
     </div>
 
-    <!-- =================== 视图 ①：🏸 赛程对阵面板 (默认主屏) =================== -->
-    <div class="tab-panel active" id="tabPanel_schedule">
-      <!-- 轮次横向滑动快速穿梭轴 -->
-      <div class="round-nav-wrapper" id="roundNavWrapper" style="display:none;"></div>
-
-      <div class="card">
-        <div class="table-header-bar">
-          <div class="table-header-left">
-            <div class="table-header-main-row">
-              <h3 id="scheduleTableTitle" style="margin: 0;">⏱️ 执行赛程表 (等待排阵)</h3>
-              <!-- 📱 手机端专用赛务折叠开关 -->
-              <button type="button" class="mobile-tools-toggle admin-only" id="mobileToolsToggleBtn" onclick="toggleMobileScheduleTools()">
-                🛠️ 赛务工具 ▾
-              </button>
-            </div>
-            
-            <!-- 🛠️ 赛务工具按钮组 -->
-            <div class="table-tools-group table-tools-collapsible admin-only" id="tableToolsCollapse">
-              <button class="btn-inline-import" onclick="openSmartScheduleModal()">⚡ 智能排阵</button>
-              <button class="btn-inline-import" style="background:#eff6ff; color:#0284c7; border-color:#bfdbfe;" onclick="openImportScheduleModal()">📥 导入外部排阵</button>
-              <button class="btn-inline-import" style="background:#f8fafc; color:#334155; border-color:#cbd5e1;" onclick="openExportScheduleModal()">📤 导出排阵文本</button>
-              <button class="btn-inline-import" style="background:#f0fdf4; color:#047857; border-color:#86efac;" onclick="openImportScoreModal()">📋 批量导入比分</button>
-              <button class="btn-inline-import" style="background:#fff7ed; color:#c2410c; border-color:#fed7aa;" onclick="openSwapPlayerModal()">🔄 选手全局互换</button>
-              <button class="btn-inline-import" style="background:#f0fdf4; color:#059669; border-color:#bbf7d0;" onclick="exportScheduleText()">🖼️ 导出打印赛程</button>
-              <button class="btn-inline-import" style="background:#fef2f2; color:#b91c1c; border-color:#fecaca;" onclick="safeAction('清空比分', clearAllScores)">🧹 清空所有比分</button>
-            </div>
+    <!-- ⏱️ 移动端视区 1：执行赛程卡片大容器 (默认激活) -->
+    <div class="card mobile-tab-view active-tab" id="scheduleTabPane">
+      <!-- 🎡 微信羽时代同款：轮次横向滚动吸顶穿梭条 -->
+      <div class="mobile-round-track" id="mobileRoundTrack">
+        <!-- 由 renderMobileRoundTrack 自动渲染全量轮次胶囊 -->
+      </div>
+      <div class="table-header-bar">
+        <div class="table-header-left">
+          <div class="table-header-main-row">
+            <h3 id="scheduleTableTitle" style="margin: 0;">⏱️ 双场地执行赛程表 (共11人·11轮)</h3>
+            <!-- 📱 手机端专用赛务折叠开关 -->
+            <button type="button" class="mobile-tools-toggle admin-only" id="mobileToolsToggleBtn" onclick="toggleMobileScheduleTools()">
+              🛠️ 赛务工具 ▾
+            </button>
           </div>
-          <span class="table-header-tip">点击选手胶囊可高亮追踪个人全部场次</span>
+          
+          <!-- 🛠️ 赛务工具按钮组 (PC端平铺 · 移动端收纳为优雅抽屉) -->
+          <div class="table-tools-group table-tools-collapsible admin-only" id="tableToolsCollapse">
+            <button class="btn-inline-import" onclick="openSmartScheduleModal()">⚡ 智能排阵</button>
+            <button class="btn-inline-import" style="background:#eff6ff; color:#0284c7; border-color:#bfdbfe;" onclick="openImportScheduleModal()">📥 导入外部排阵</button>
+            <button class="btn-inline-import" style="background:#f8fafc; color:#334155; border-color:#cbd5e1;" onclick="openExportScheduleModal()">📤 导出排阵文本</button>
+            <button class="btn-inline-import" style="background:#f0fdf4; color:#047857; border-color:#86efac;" onclick="openImportScoreModal()">📋 批量导入比分</button>
+            <button class="btn-inline-import" style="background:#fff7ed; color:#c2410c; border-color:#fed7aa;" onclick="openSwapPlayerModal()">🔄 选手全局互换</button>
+            <button class="btn-inline-import" style="background:#f0fdf4; color:#059669; border-color:#bbf7d0;" onclick="exportScheduleText()">🖼️ 导出打印赛程</button>
+            <button class="btn-inline-import" style="background:#fef2f2; color:#b91c1c; border-color:#fecaca;" onclick="safeAction('清空比分', clearAllScores)">🧹 清空所有比分</button>
+          </div>
         </div>
+        <span class="table-header-tip">点击选手胶囊可高亮追踪个人全部场次</span>
+      </div>
 
-        <div class="player-filter-bar" id="playerFilterBar" style="display:none;">
-          <span class="filter-label">🔍 球星追踪：</span>
+      <div class="player-filter-bar" id="playerFilterBar" style="display: flex;"><span class="filter-label">🔍 球星追踪 (支持多选)：</span><span class="player-chip active" onclick="resetPlayerFilter()">全部显示</span><span class="player-chip " onclick="togglePlayerFilter('鹏鹏')">鹏鹏</span><span class="player-chip " onclick="togglePlayerFilter('芳舒')">芳舒</span><span class="player-chip " onclick="togglePlayerFilter('森玉')">森玉</span><span class="player-chip " onclick="togglePlayerFilter('阿达')">阿达</span><span class="player-chip " onclick="togglePlayerFilter('少文')">少文</span><span class="player-chip " onclick="togglePlayerFilter('阿尧')">阿尧</span><span class="player-chip " onclick="togglePlayerFilter('晓霞')">晓霞</span><span class="player-chip " onclick="togglePlayerFilter('进杰')">进杰</span><span class="player-chip " onclick="togglePlayerFilter('晓欣')">晓欣</span><span class="player-chip " onclick="togglePlayerFilter('刘艳')">刘艳</span><span class="player-chip " onclick="togglePlayerFilter('冬儿')">冬儿</span></div>
+      
+      <div class="table-container" id="tableContainer">
+        <table id="scheduleTable" style="">
+          <thead id="scheduleTableHead">
+          <tr>
+            <th style="width: 75px;">轮次</th>
+            <th class="th-court1" style="width: 38%;">🟢 场地 1 (场次 / 对阵 / 比分)</th>
+            <th class="th-court2" style="width: 38%;">🔵 场地 2 (场次 / 对阵 / 比分)</th>
+            <th>本轮候场 (休息)</th>
+          </tr>
+        </thead>
+          <tbody id="scheduleTableBody">
+        <tr>
+          <td><span class="round-tag">第 1 轮</span></td>
+          <td>
+      <div class="court-box court-1 ">
+        <div class="match-top-row">
+          <span class="match-num">第 1 场</span>
+          <span class="team-name  editable" onblur="onTeamEdit(0, 'm1', 't1', this)">鹏鹏 / 芳舒</span>
+          <span class="vs-tag">VS</span>
+          <span class="team-name  editable" onblur="onTeamEdit(0, 'm1', 't2', this)">森玉 / 阿达</span>
         </div>
         
-        <div class="table-container" id="tableContainer">
-          <table id="scheduleTable" style="display: none;">
-            <thead id="scheduleTableHead"></thead>
-            <tbody id="scheduleTableBody"></tbody>
-          </table>
-          <div id="emptySchedulePlaceholder">
-            <div class="empty-state-card admin-only">
-              <div class="empty-icon">🏸</div>
-              <div class="empty-title">本期羽毛球团建尚未排阵</div>
-              <div class="empty-desc">支持直接粘贴微信群接龙智能排阵，亦可一键导入 Excel / 羽时代对阵名单！</div>
-              <button class="btn btn-smart" style="font-size:14px; padding:10px 20px;" onclick="openSmartScheduleModal()">⚡ 智能排阵</button>
-            </div>
-          </div>
-          <!-- 📱 移动端与羽时代流式对阵卡片容器 -->
-          <div class="mobile-schedule-list" id="mobileScheduleList" style="display: none;"></div>
+        <div class="score-pair">
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(0, 'm1', 's1', this.value)" onkeyup="onScoreKeyUp(event, 0, 'm1', 's1', this.value)">
+          <span class="score-colon">:</span>
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(0, 'm1', 's2', this.value)">
         </div>
-      </div>
-    </div>
-
-    <!-- =================== 视图 ②：🏆 实时榜单面板 =================== -->
-    <div class="tab-panel" id="tabPanel_leaderboard">
-      <div class="card">
-        <div class="leaderboard-header">
-          <div>
-            <h3 style="margin-bottom: 2px;">🏆 实时个人积分榜 &amp; 赛后结算</h3>
-            <p style="font-size: 12px; color: var(--text-muted);">排序规则：胜场数优先 → 净胜分优先 → 总得分优先（特权顺延自动执行）</p>
-          </div>
-          <div class="admin-config-row admin-only">
-            <div class="vip-config-box">
-              <span>🏸 赛事期数：第</span>
-              <input type="number" id="editionInput" class="vip-input" style="width: 52px; text-align: center;" value="1" min="1" placeholder="1" title="仅需输入期数纯数字（如：1），系统将自动规范呈现" oninput="onAdminConfigChange()">
-              <span>期</span>
-            </div>
-            <div class="vip-config-box">
-              <span>👑 荣誉顺延：</span>
-              <input type="text" id="vipNamesInput" class="vip-input" value="种子选手" placeholder="特权选手姓名" title="如有多位请用逗号隔开；打入前列锁定荣誉榜首，奖励顺延下一名" oninput="onAdminConfigChange()">
-            </div>
-          </div>
-        </div>
-
-        <!-- 桌面端大表 -->
-        <div class="table-container desktop-table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th style="width: 65px;">排名</th>
-                <th>球星选手</th>
-                <th>已赛</th>
-                <th>胜 / 负</th>
-                <th>总得分</th>
-                <th>净胜分</th>
-                <th>赛后奖惩状态</th>
-              </tr>
-            </thead>
-            <tbody id="leaderboardBody"><tr><td colspan="7" style="text-align:center; color:#94a3b8; padding:32px 0;">— 暂无参赛数据，请先生成赛程 —</td></tr></tbody>
-          </table>
-        </div>
-
-        <!-- 移动端战神卡片流 -->
-        <div class="mobile-leaderboard-list" id="mobileLeaderboardList"><div style="text-align:center; color:#94a3b8; padding:24px 0; font-size:13px;">— 暂无参赛数据 —</div></div>
-      </div>
-    </div>
-
-    <!-- =================== 视图 ③：📌 规则与契约面板 =================== -->
-    <div class="tab-panel" id="tabPanel_rules">
-      <!-- 动态规则与奖惩卡片双栏 -->
-      <div class="info-grid" id="infoGridContainer"></div>
       
-      <!-- 快捷工具舱 -->
-      <div class="card" style="margin-top: 14px; text-align: center; padding: 18px 14px;">
-        <h4 style="font-size: 14px; color: var(--text-muted); margin-bottom: 12px;">🛠️ 本期赛事快速结算与分享</h4>
-        <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 10px;">
-          <button class="btn btn-aa" onclick="openAaModal()">💰 AA费用结算器</button>
-          <button class="btn btn-poster" onclick="safeExportBattlePoster()">📸 生成战报海报</button>
-          <button class="btn" style="background:#0284c7; color:#fff;" onclick="exportMatchResultHtml()">🏆 导出完赛比分</button>
+      </div>
+    </td>
+          <td>
+      <div class="court-box court-2 ">
+        <div class="match-top-row">
+          <span class="match-num">第 2 场</span>
+          <span class="team-name  editable" onblur="onTeamEdit(0, 'm2', 't1', this)">少文 / 阿尧</span>
+          <span class="vs-tag">VS</span>
+          <span class="team-name  editable" onblur="onTeamEdit(0, 'm2', 't2', this)">晓霞 / 进杰</span>
         </div>
+        
+        <div class="score-pair">
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(0, 'm2', 's1', this.value)" onkeyup="onScoreKeyUp(event, 0, 'm2', 's1', this.value)">
+          <span class="score-colon">:</span>
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(0, 'm2', 's2', this.value)">
+        </div>
+      
+      </div>
+    </td>
+          <td class="rest-cell">
+            <span class="rest-tag editable" onblur="onRestTextBlur(0, this)">晓欣、刘艳、冬儿</span>
+          </td>
+        </tr>
+      
+        <tr>
+          <td><span class="round-tag">第 2 轮</span></td>
+          <td>
+      <div class="court-box court-1 ">
+        <div class="match-top-row">
+          <span class="match-num">第 3 场</span>
+          <span class="team-name  editable" onblur="onTeamEdit(1, 'm1', 't1', this)">晓欣 / 刘艳</span>
+          <span class="vs-tag">VS</span>
+          <span class="team-name  editable" onblur="onTeamEdit(1, 'm1', 't2', this)">冬儿 / 森玉</span>
+        </div>
+        
+        <div class="score-pair">
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(1, 'm1', 's1', this.value)" onkeyup="onScoreKeyUp(event, 1, 'm1', 's1', this.value)">
+          <span class="score-colon">:</span>
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(1, 'm1', 's2', this.value)">
+        </div>
+      
+      </div>
+    </td>
+          <td>
+      <div class="court-box court-2 ">
+        <div class="match-top-row">
+          <span class="match-num">第 4 场</span>
+          <span class="team-name  editable" onblur="onTeamEdit(1, 'm2', 't1', this)">鹏鹏 / 阿达</span>
+          <span class="vs-tag">VS</span>
+          <span class="team-name  editable" onblur="onTeamEdit(1, 'm2', 't2', this)">芳舒 / 少文</span>
+        </div>
+        
+        <div class="score-pair">
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(1, 'm2', 's1', this.value)" onkeyup="onScoreKeyUp(event, 1, 'm2', 's1', this.value)">
+          <span class="score-colon">:</span>
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(1, 'm2', 's2', this.value)">
+        </div>
+      
+      </div>
+    </td>
+          <td class="rest-cell">
+            <span class="rest-tag editable" onblur="onRestTextBlur(1, this)">阿尧、晓霞、进杰</span>
+          </td>
+        </tr>
+      
+        <tr>
+          <td><span class="round-tag">第 3 轮</span></td>
+          <td>
+      <div class="court-box court-1 ">
+        <div class="match-top-row">
+          <span class="match-num">第 5 场</span>
+          <span class="team-name  editable" onblur="onTeamEdit(2, 'm1', 't1', this)">阿尧 / 晓霞</span>
+          <span class="vs-tag">VS</span>
+          <span class="team-name  editable" onblur="onTeamEdit(2, 'm1', 't2', this)">晓欣 / 鹏鹏</span>
+        </div>
+        
+        <div class="score-pair">
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(2, 'm1', 's1', this.value)" onkeyup="onScoreKeyUp(event, 2, 'm1', 's1', this.value)">
+          <span class="score-colon">:</span>
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(2, 'm1', 's2', this.value)">
+        </div>
+      
+      </div>
+    </td>
+          <td>
+      <div class="court-box court-2 ">
+        <div class="match-top-row">
+          <span class="match-num">第 6 场</span>
+          <span class="team-name  editable" onblur="onTeamEdit(2, 'm2', 't1', this)">进杰 / 刘艳</span>
+          <span class="vs-tag">VS</span>
+          <span class="team-name  editable" onblur="onTeamEdit(2, 'm2', 't2', this)">冬儿 / 芳舒</span>
+        </div>
+        
+        <div class="score-pair">
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(2, 'm2', 's1', this.value)" onkeyup="onScoreKeyUp(event, 2, 'm2', 's1', this.value)">
+          <span class="score-colon">:</span>
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(2, 'm2', 's2', this.value)">
+        </div>
+      
+      </div>
+    </td>
+          <td class="rest-cell">
+            <span class="rest-tag editable" onblur="onRestTextBlur(2, this)">森玉、阿达、少文</span>
+          </td>
+        </tr>
+      
+        <tr>
+          <td><span class="round-tag">第 4 轮</span></td>
+          <td>
+      <div class="court-box court-1 ">
+        <div class="match-top-row">
+          <span class="match-num">第 7 场</span>
+          <span class="team-name  editable" onblur="onTeamEdit(3, 'm1', 't1', this)">森玉 / 少文</span>
+          <span class="vs-tag">VS</span>
+          <span class="team-name  editable" onblur="onTeamEdit(3, 'm1', 't2', this)">阿达 / 阿尧</span>
+        </div>
+        
+        <div class="score-pair">
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(3, 'm1', 's1', this.value)" onkeyup="onScoreKeyUp(event, 3, 'm1', 's1', this.value)">
+          <span class="score-colon">:</span>
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(3, 'm1', 's2', this.value)">
+        </div>
+      
+      </div>
+    </td>
+          <td>
+      <div class="court-box court-2 ">
+        <div class="match-top-row">
+          <span class="match-num">第 8 场</span>
+          <span class="team-name  editable" onblur="onTeamEdit(3, 'm2', 't1', this)">晓霞 / 刘艳</span>
+          <span class="vs-tag">VS</span>
+          <span class="team-name  editable" onblur="onTeamEdit(3, 'm2', 't2', this)">进杰 / 晓欣</span>
+        </div>
+        
+        <div class="score-pair">
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(3, 'm2', 's1', this.value)" onkeyup="onScoreKeyUp(event, 3, 'm2', 's1', this.value)">
+          <span class="score-colon">:</span>
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(3, 'm2', 's2', this.value)">
+        </div>
+      
+      </div>
+    </td>
+          <td class="rest-cell">
+            <span class="rest-tag editable" onblur="onRestTextBlur(3, this)">冬儿、鹏鹏、芳舒</span>
+          </td>
+        </tr>
+      
+        <tr>
+          <td><span class="round-tag">第 5 轮</span></td>
+          <td>
+      <div class="court-box court-1 ">
+        <div class="match-top-row">
+          <span class="match-num">第 9 场</span>
+          <span class="team-name  editable" onblur="onTeamEdit(4, 'm1', 't1', this)">冬儿 / 阿达</span>
+          <span class="vs-tag">VS</span>
+          <span class="team-name  editable" onblur="onTeamEdit(4, 'm1', 't2', this)">鹏鹏 / 阿尧</span>
+        </div>
+        
+        <div class="score-pair">
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(4, 'm1', 's1', this.value)" onkeyup="onScoreKeyUp(event, 4, 'm1', 's1', this.value)">
+          <span class="score-colon">:</span>
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(4, 'm1', 's2', this.value)">
+        </div>
+      
+      </div>
+    </td>
+          <td>
+      <div class="court-box court-2 ">
+        <div class="match-top-row">
+          <span class="match-num">第 10 场</span>
+          <span class="team-name  editable" onblur="onTeamEdit(4, 'm2', 't1', this)">芳舒 / 森玉</span>
+          <span class="vs-tag">VS</span>
+          <span class="team-name  editable" onblur="onTeamEdit(4, 'm2', 't2', this)">少文 / 晓霞</span>
+        </div>
+        
+        <div class="score-pair">
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(4, 'm2', 's1', this.value)" onkeyup="onScoreKeyUp(event, 4, 'm2', 's1', this.value)">
+          <span class="score-colon">:</span>
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(4, 'm2', 's2', this.value)">
+        </div>
+      
+      </div>
+    </td>
+          <td class="rest-cell">
+            <span class="rest-tag editable" onblur="onRestTextBlur(4, this)">进杰、晓欣、刘艳</span>
+          </td>
+        </tr>
+      
+        <tr>
+          <td><span class="round-tag">第 6 轮</span></td>
+          <td>
+      <div class="court-box court-1 ">
+        <div class="match-top-row">
+          <span class="match-num">第 11 场</span>
+          <span class="team-name  editable" onblur="onTeamEdit(5, 'm1', 't1', this)">进杰 / 冬儿</span>
+          <span class="vs-tag">VS</span>
+          <span class="team-name  editable" onblur="onTeamEdit(5, 'm1', 't2', this)">晓欣 / 芳舒</span>
+        </div>
+        
+        <div class="score-pair">
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(5, 'm1', 's1', this.value)" onkeyup="onScoreKeyUp(event, 5, 'm1', 's1', this.value)">
+          <span class="score-colon">:</span>
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(5, 'm1', 's2', this.value)">
+        </div>
+      
+      </div>
+    </td>
+          <td>
+      <div class="court-box court-2 ">
+        <div class="match-top-row">
+          <span class="match-num">第 12 场</span>
+          <span class="team-name  editable" onblur="onTeamEdit(5, 'm2', 't1', this)">刘艳 / 阿达</span>
+          <span class="vs-tag">VS</span>
+          <span class="team-name  editable" onblur="onTeamEdit(5, 'm2', 't2', this)">鹏鹏 / 森玉</span>
+        </div>
+        
+        <div class="score-pair">
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(5, 'm2', 's1', this.value)" onkeyup="onScoreKeyUp(event, 5, 'm2', 's1', this.value)">
+          <span class="score-colon">:</span>
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(5, 'm2', 's2', this.value)">
+        </div>
+      
+      </div>
+    </td>
+          <td class="rest-cell">
+            <span class="rest-tag editable" onblur="onRestTextBlur(5, this)">少文、阿尧、晓霞</span>
+          </td>
+        </tr>
+      
+        <tr>
+          <td><span class="round-tag">第 7 轮</span></td>
+          <td>
+      <div class="court-box court-1 ">
+        <div class="match-top-row">
+          <span class="match-num">第 13 场</span>
+          <span class="team-name  editable" onblur="onTeamEdit(6, 'm1', 't1', this)">少文 / 进杰</span>
+          <span class="vs-tag">VS</span>
+          <span class="team-name  editable" onblur="onTeamEdit(6, 'm1', 't2', this)">阿尧 / 刘艳</span>
+        </div>
+        
+        <div class="score-pair">
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(6, 'm1', 's1', this.value)" onkeyup="onScoreKeyUp(event, 6, 'm1', 's1', this.value)">
+          <span class="score-colon">:</span>
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(6, 'm1', 's2', this.value)">
+        </div>
+      
+      </div>
+    </td>
+          <td>
+      <div class="court-box court-2 ">
+        <div class="match-top-row">
+          <span class="match-num">第 14 场</span>
+          <span class="team-name  editable" onblur="onTeamEdit(6, 'm2', 't1', this)">晓霞 / 晓欣</span>
+          <span class="vs-tag">VS</span>
+          <span class="team-name  editable" onblur="onTeamEdit(6, 'm2', 't2', this)">冬儿 / 鹏鹏</span>
+        </div>
+        
+        <div class="score-pair">
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(6, 'm2', 's1', this.value)" onkeyup="onScoreKeyUp(event, 6, 'm2', 's1', this.value)">
+          <span class="score-colon">:</span>
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(6, 'm2', 's2', this.value)">
+        </div>
+      
+      </div>
+    </td>
+          <td class="rest-cell">
+            <span class="rest-tag editable" onblur="onRestTextBlur(6, this)">芳舒、森玉、阿达</span>
+          </td>
+        </tr>
+      
+        <tr>
+          <td><span class="round-tag">第 8 轮</span></td>
+          <td>
+      <div class="court-box court-1 ">
+        <div class="match-top-row">
+          <span class="match-num">第 15 场</span>
+          <span class="team-name  editable" onblur="onTeamEdit(7, 'm1', 't1', this)">芳舒 / 晓霞</span>
+          <span class="vs-tag">VS</span>
+          <span class="team-name  editable" onblur="onTeamEdit(7, 'm1', 't2', this)">森玉 / 进杰</span>
+        </div>
+        
+        <div class="score-pair">
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(7, 'm1', 's1', this.value)" onkeyup="onScoreKeyUp(event, 7, 'm1', 's1', this.value)">
+          <span class="score-colon">:</span>
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(7, 'm1', 's2', this.value)">
+        </div>
+      
+      </div>
+    </td>
+          <td>
+      <div class="court-box court-2 ">
+        <div class="match-top-row">
+          <span class="match-num">第 16 场</span>
+          <span class="team-name  editable" onblur="onTeamEdit(7, 'm2', 't1', this)">阿达 / 少文</span>
+          <span class="vs-tag">VS</span>
+          <span class="team-name  editable" onblur="onTeamEdit(7, 'm2', 't2', this)">阿尧 / 晓欣</span>
+        </div>
+        
+        <div class="score-pair">
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(7, 'm2', 's1', this.value)" onkeyup="onScoreKeyUp(event, 7, 'm2', 's1', this.value)">
+          <span class="score-colon">:</span>
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(7, 'm2', 's2', this.value)">
+        </div>
+      
+      </div>
+    </td>
+          <td class="rest-cell">
+            <span class="rest-tag editable" onblur="onRestTextBlur(7, this)">刘艳、冬儿、鹏鹏</span>
+          </td>
+        </tr>
+      
+        <tr>
+          <td><span class="round-tag">第 9 轮</span></td>
+          <td>
+      <div class="court-box court-1 ">
+        <div class="match-top-row">
+          <span class="match-num">第 17 场</span>
+          <span class="team-name  editable" onblur="onTeamEdit(8, 'm1', 't1', this)">刘艳 / 冬儿</span>
+          <span class="vs-tag">VS</span>
+          <span class="team-name  editable" onblur="onTeamEdit(8, 'm1', 't2', this)">鹏鹏 / 少文</span>
+        </div>
+        
+        <div class="score-pair">
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(8, 'm1', 's1', this.value)" onkeyup="onScoreKeyUp(event, 8, 'm1', 's1', this.value)">
+          <span class="score-colon">:</span>
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(8, 'm1', 's2', this.value)">
+        </div>
+      
+      </div>
+    </td>
+          <td>
+      <div class="court-box court-2 ">
+        <div class="match-top-row">
+          <span class="match-num">第 18 场</span>
+          <span class="team-name  editable" onblur="onTeamEdit(8, 'm2', 't1', this)">芳舒 / 阿达</span>
+          <span class="vs-tag">VS</span>
+          <span class="team-name  editable" onblur="onTeamEdit(8, 'm2', 't2', this)">森玉 / 阿尧</span>
+        </div>
+        
+        <div class="score-pair">
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(8, 'm2', 's1', this.value)" onkeyup="onScoreKeyUp(event, 8, 'm2', 's1', this.value)">
+          <span class="score-colon">:</span>
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(8, 'm2', 's2', this.value)">
+        </div>
+      
+      </div>
+    </td>
+          <td class="rest-cell">
+            <span class="rest-tag editable" onblur="onRestTextBlur(8, this)">晓霞、进杰、晓欣</span>
+          </td>
+        </tr>
+      
+        <tr>
+          <td><span class="round-tag">第 10 轮</span></td>
+          <td>
+      <div class="court-box court-1 ">
+        <div class="match-top-row">
+          <span class="match-num">第 19 场</span>
+          <span class="team-name  editable" onblur="onTeamEdit(9, 'm1', 't1', this)">晓霞 / 冬儿</span>
+          <span class="vs-tag">VS</span>
+          <span class="team-name  editable" onblur="onTeamEdit(9, 'm1', 't2', this)">刘艳 / 芳舒</span>
+        </div>
+        
+        <div class="score-pair">
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(9, 'm1', 's1', this.value)" onkeyup="onScoreKeyUp(event, 9, 'm1', 's1', this.value)">
+          <span class="score-colon">:</span>
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(9, 'm1', 's2', this.value)">
+        </div>
+      
+      </div>
+    </td>
+          <td>
+      <div class="court-box court-2 ">
+        <div class="match-top-row">
+          <span class="match-num">第 20 场</span>
+          <span class="team-name  editable" onblur="onTeamEdit(9, 'm2', 't1', this)">进杰 / 鹏鹏</span>
+          <span class="vs-tag">VS</span>
+          <span class="team-name  editable" onblur="onTeamEdit(9, 'm2', 't2', this)">晓欣 / 森玉</span>
+        </div>
+        
+        <div class="score-pair">
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(9, 'm2', 's1', this.value)" onkeyup="onScoreKeyUp(event, 9, 'm2', 's1', this.value)">
+          <span class="score-colon">:</span>
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(9, 'm2', 's2', this.value)">
+        </div>
+      
+      </div>
+    </td>
+          <td class="rest-cell">
+            <span class="rest-tag editable" onblur="onRestTextBlur(9, this)">阿达、少文、阿尧</span>
+          </td>
+        </tr>
+      
+        <tr>
+          <td><span class="round-tag">第 11 轮</span></td>
+          <td>
+      <div class="court-box court-1 ">
+        <div class="match-top-row">
+          <span class="match-num">第 21 场</span>
+          <span class="team-name  editable" onblur="onTeamEdit(10, 'm1', 't1', this)">阿达 / 晓霞</span>
+          <span class="vs-tag">VS</span>
+          <span class="team-name  editable" onblur="onTeamEdit(10, 'm1', 't2', this)">少文 / 刘艳</span>
+        </div>
+        
+        <div class="score-pair">
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(10, 'm1', 's1', this.value)" onkeyup="onScoreKeyUp(event, 10, 'm1', 's1', this.value)">
+          <span class="score-colon">:</span>
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(10, 'm1', 's2', this.value)">
+        </div>
+      
+      </div>
+    </td>
+          <td>
+      <div class="court-box court-2 ">
+        <div class="match-top-row">
+          <span class="match-num">第 22 场</span>
+          <span class="team-name  editable" onblur="onTeamEdit(10, 'm2', 't1', this)">阿尧 / 进杰</span>
+          <span class="vs-tag">VS</span>
+          <span class="team-name  editable" onblur="onTeamEdit(10, 'm2', 't2', this)">晓欣 / 冬儿</span>
+        </div>
+        
+        <div class="score-pair">
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(10, 'm2', 's1', this.value)" onkeyup="onScoreKeyUp(event, 10, 'm2', 's1', this.value)">
+          <span class="score-colon">:</span>
+          <input type="number" min="0" max="99" class="score-num-input" placeholder="0" value="" onchange="onScoreChange(10, 'm2', 's2', this.value)">
+        </div>
+      
+      </div>
+    </td>
+          <td class="rest-cell">
+            <span class="rest-tag editable" onblur="onRestTextBlur(10, this)">鹏鹏、芳舒、森玉</span>
+          </td>
+        </tr>
+      </tbody>
+        </table>
+        <div id="emptySchedulePlaceholder"></div>
+		 <!-- 📱 手机端专用赛程流式卡片容器 (屏幕<=768px时自动呈现) -->
+        <div class="mobile-schedule-list" id="mobileScheduleList" style="display: none;">
+        <div class="mobile-round-card">
+          <div class="mobile-round-top">
+            <span class="mobile-round-badge">第 1 轮</span>
+            <span class="mobile-round-rest">☕ 候场: 晓欣、刘艳、冬儿</span>
+          </div>
+          
+      <div class="mobile-match-item court-1 ">
+        <div class="mobile-match-top-row">
+          <span class="mobile-match-tag">第1场</span>
+          <span class="mobile-team-name ">鹏鹏 / 芳舒</span>
+          
+          <span class="mobile-vs-badge">VS</span>
+          <span class="mobile-team-name ">森玉 / 阿达</span>
+          
+        </div>
+        <div class="mobile-match-bottom-row">
+          
+        <div class="mobile-score-box">
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(0, 'm1', 's1', this.value)">
+          <span class="mobile-score-colon">:</span>
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(0, 'm1', 's2', this.value)">
+        </div>
+      
+        </div>
+      </div>
+    
+          
+      <div class="mobile-match-item court-2 ">
+        <div class="mobile-match-top-row">
+          <span class="mobile-match-tag">第2场</span>
+          <span class="mobile-team-name ">少文 / 阿尧</span>
+          
+          <span class="mobile-vs-badge">VS</span>
+          <span class="mobile-team-name ">晓霞 / 进杰</span>
+          
+        </div>
+        <div class="mobile-match-bottom-row">
+          
+        <div class="mobile-score-box">
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(0, 'm2', 's1', this.value)">
+          <span class="mobile-score-colon">:</span>
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(0, 'm2', 's2', this.value)">
+        </div>
+      
+        </div>
+      </div>
+    
+        </div>
+      
+        <div class="mobile-round-card">
+          <div class="mobile-round-top">
+            <span class="mobile-round-badge">第 2 轮</span>
+            <span class="mobile-round-rest">☕ 候场: 阿尧、晓霞、进杰</span>
+          </div>
+          
+      <div class="mobile-match-item court-1 ">
+        <div class="mobile-match-top-row">
+          <span class="mobile-match-tag">第3场</span>
+          <span class="mobile-team-name ">晓欣 / 刘艳</span>
+          
+          <span class="mobile-vs-badge">VS</span>
+          <span class="mobile-team-name ">冬儿 / 森玉</span>
+          
+        </div>
+        <div class="mobile-match-bottom-row">
+          
+        <div class="mobile-score-box">
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(1, 'm1', 's1', this.value)">
+          <span class="mobile-score-colon">:</span>
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(1, 'm1', 's2', this.value)">
+        </div>
+      
+        </div>
+      </div>
+    
+          
+      <div class="mobile-match-item court-2 ">
+        <div class="mobile-match-top-row">
+          <span class="mobile-match-tag">第4场</span>
+          <span class="mobile-team-name ">鹏鹏 / 阿达</span>
+          
+          <span class="mobile-vs-badge">VS</span>
+          <span class="mobile-team-name ">芳舒 / 少文</span>
+          
+        </div>
+        <div class="mobile-match-bottom-row">
+          
+        <div class="mobile-score-box">
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(1, 'm2', 's1', this.value)">
+          <span class="mobile-score-colon">:</span>
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(1, 'm2', 's2', this.value)">
+        </div>
+      
+        </div>
+      </div>
+    
+        </div>
+      
+        <div class="mobile-round-card">
+          <div class="mobile-round-top">
+            <span class="mobile-round-badge">第 3 轮</span>
+            <span class="mobile-round-rest">☕ 候场: 森玉、阿达、少文</span>
+          </div>
+          
+      <div class="mobile-match-item court-1 ">
+        <div class="mobile-match-top-row">
+          <span class="mobile-match-tag">第5场</span>
+          <span class="mobile-team-name ">阿尧 / 晓霞</span>
+          
+          <span class="mobile-vs-badge">VS</span>
+          <span class="mobile-team-name ">晓欣 / 鹏鹏</span>
+          
+        </div>
+        <div class="mobile-match-bottom-row">
+          
+        <div class="mobile-score-box">
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(2, 'm1', 's1', this.value)">
+          <span class="mobile-score-colon">:</span>
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(2, 'm1', 's2', this.value)">
+        </div>
+      
+        </div>
+      </div>
+    
+          
+      <div class="mobile-match-item court-2 ">
+        <div class="mobile-match-top-row">
+          <span class="mobile-match-tag">第6场</span>
+          <span class="mobile-team-name ">进杰 / 刘艳</span>
+          
+          <span class="mobile-vs-badge">VS</span>
+          <span class="mobile-team-name ">冬儿 / 芳舒</span>
+          
+        </div>
+        <div class="mobile-match-bottom-row">
+          
+        <div class="mobile-score-box">
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(2, 'm2', 's1', this.value)">
+          <span class="mobile-score-colon">:</span>
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(2, 'm2', 's2', this.value)">
+        </div>
+      
+        </div>
+      </div>
+    
+        </div>
+      
+        <div class="mobile-round-card">
+          <div class="mobile-round-top">
+            <span class="mobile-round-badge">第 4 轮</span>
+            <span class="mobile-round-rest">☕ 候场: 冬儿、鹏鹏、芳舒</span>
+          </div>
+          
+      <div class="mobile-match-item court-1 ">
+        <div class="mobile-match-top-row">
+          <span class="mobile-match-tag">第7场</span>
+          <span class="mobile-team-name ">森玉 / 少文</span>
+          
+          <span class="mobile-vs-badge">VS</span>
+          <span class="mobile-team-name ">阿达 / 阿尧</span>
+          
+        </div>
+        <div class="mobile-match-bottom-row">
+          
+        <div class="mobile-score-box">
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(3, 'm1', 's1', this.value)">
+          <span class="mobile-score-colon">:</span>
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(3, 'm1', 's2', this.value)">
+        </div>
+      
+        </div>
+      </div>
+    
+          
+      <div class="mobile-match-item court-2 ">
+        <div class="mobile-match-top-row">
+          <span class="mobile-match-tag">第8场</span>
+          <span class="mobile-team-name ">晓霞 / 刘艳</span>
+          
+          <span class="mobile-vs-badge">VS</span>
+          <span class="mobile-team-name ">进杰 / 晓欣</span>
+          
+        </div>
+        <div class="mobile-match-bottom-row">
+          
+        <div class="mobile-score-box">
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(3, 'm2', 's1', this.value)">
+          <span class="mobile-score-colon">:</span>
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(3, 'm2', 's2', this.value)">
+        </div>
+      
+        </div>
+      </div>
+    
+        </div>
+      
+        <div class="mobile-round-card">
+          <div class="mobile-round-top">
+            <span class="mobile-round-badge">第 5 轮</span>
+            <span class="mobile-round-rest">☕ 候场: 进杰、晓欣、刘艳</span>
+          </div>
+          
+      <div class="mobile-match-item court-1 ">
+        <div class="mobile-match-top-row">
+          <span class="mobile-match-tag">第9场</span>
+          <span class="mobile-team-name ">冬儿 / 阿达</span>
+          
+          <span class="mobile-vs-badge">VS</span>
+          <span class="mobile-team-name ">鹏鹏 / 阿尧</span>
+          
+        </div>
+        <div class="mobile-match-bottom-row">
+          
+        <div class="mobile-score-box">
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(4, 'm1', 's1', this.value)">
+          <span class="mobile-score-colon">:</span>
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(4, 'm1', 's2', this.value)">
+        </div>
+      
+        </div>
+      </div>
+    
+          
+      <div class="mobile-match-item court-2 ">
+        <div class="mobile-match-top-row">
+          <span class="mobile-match-tag">第10场</span>
+          <span class="mobile-team-name ">芳舒 / 森玉</span>
+          
+          <span class="mobile-vs-badge">VS</span>
+          <span class="mobile-team-name ">少文 / 晓霞</span>
+          
+        </div>
+        <div class="mobile-match-bottom-row">
+          
+        <div class="mobile-score-box">
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(4, 'm2', 's1', this.value)">
+          <span class="mobile-score-colon">:</span>
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(4, 'm2', 's2', this.value)">
+        </div>
+      
+        </div>
+      </div>
+    
+        </div>
+      
+        <div class="mobile-round-card">
+          <div class="mobile-round-top">
+            <span class="mobile-round-badge">第 6 轮</span>
+            <span class="mobile-round-rest">☕ 候场: 少文、阿尧、晓霞</span>
+          </div>
+          
+      <div class="mobile-match-item court-1 ">
+        <div class="mobile-match-top-row">
+          <span class="mobile-match-tag">第11场</span>
+          <span class="mobile-team-name ">进杰 / 冬儿</span>
+          
+          <span class="mobile-vs-badge">VS</span>
+          <span class="mobile-team-name ">晓欣 / 芳舒</span>
+          
+        </div>
+        <div class="mobile-match-bottom-row">
+          
+        <div class="mobile-score-box">
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(5, 'm1', 's1', this.value)">
+          <span class="mobile-score-colon">:</span>
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(5, 'm1', 's2', this.value)">
+        </div>
+      
+        </div>
+      </div>
+    
+          
+      <div class="mobile-match-item court-2 ">
+        <div class="mobile-match-top-row">
+          <span class="mobile-match-tag">第12场</span>
+          <span class="mobile-team-name ">刘艳 / 阿达</span>
+          
+          <span class="mobile-vs-badge">VS</span>
+          <span class="mobile-team-name ">鹏鹏 / 森玉</span>
+          
+        </div>
+        <div class="mobile-match-bottom-row">
+          
+        <div class="mobile-score-box">
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(5, 'm2', 's1', this.value)">
+          <span class="mobile-score-colon">:</span>
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(5, 'm2', 's2', this.value)">
+        </div>
+      
+        </div>
+      </div>
+    
+        </div>
+      
+        <div class="mobile-round-card">
+          <div class="mobile-round-top">
+            <span class="mobile-round-badge">第 7 轮</span>
+            <span class="mobile-round-rest">☕ 候场: 芳舒、森玉、阿达</span>
+          </div>
+          
+      <div class="mobile-match-item court-1 ">
+        <div class="mobile-match-top-row">
+          <span class="mobile-match-tag">第13场</span>
+          <span class="mobile-team-name ">少文 / 进杰</span>
+          
+          <span class="mobile-vs-badge">VS</span>
+          <span class="mobile-team-name ">阿尧 / 刘艳</span>
+          
+        </div>
+        <div class="mobile-match-bottom-row">
+          
+        <div class="mobile-score-box">
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(6, 'm1', 's1', this.value)">
+          <span class="mobile-score-colon">:</span>
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(6, 'm1', 's2', this.value)">
+        </div>
+      
+        </div>
+      </div>
+    
+          
+      <div class="mobile-match-item court-2 ">
+        <div class="mobile-match-top-row">
+          <span class="mobile-match-tag">第14场</span>
+          <span class="mobile-team-name ">晓霞 / 晓欣</span>
+          
+          <span class="mobile-vs-badge">VS</span>
+          <span class="mobile-team-name ">冬儿 / 鹏鹏</span>
+          
+        </div>
+        <div class="mobile-match-bottom-row">
+          
+        <div class="mobile-score-box">
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(6, 'm2', 's1', this.value)">
+          <span class="mobile-score-colon">:</span>
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(6, 'm2', 's2', this.value)">
+        </div>
+      
+        </div>
+      </div>
+    
+        </div>
+      
+        <div class="mobile-round-card">
+          <div class="mobile-round-top">
+            <span class="mobile-round-badge">第 8 轮</span>
+            <span class="mobile-round-rest">☕ 候场: 刘艳、冬儿、鹏鹏</span>
+          </div>
+          
+      <div class="mobile-match-item court-1 ">
+        <div class="mobile-match-top-row">
+          <span class="mobile-match-tag">第15场</span>
+          <span class="mobile-team-name ">芳舒 / 晓霞</span>
+          
+          <span class="mobile-vs-badge">VS</span>
+          <span class="mobile-team-name ">森玉 / 进杰</span>
+          
+        </div>
+        <div class="mobile-match-bottom-row">
+          
+        <div class="mobile-score-box">
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(7, 'm1', 's1', this.value)">
+          <span class="mobile-score-colon">:</span>
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(7, 'm1', 's2', this.value)">
+        </div>
+      
+        </div>
+      </div>
+    
+          
+      <div class="mobile-match-item court-2 ">
+        <div class="mobile-match-top-row">
+          <span class="mobile-match-tag">第16场</span>
+          <span class="mobile-team-name ">阿达 / 少文</span>
+          
+          <span class="mobile-vs-badge">VS</span>
+          <span class="mobile-team-name ">阿尧 / 晓欣</span>
+          
+        </div>
+        <div class="mobile-match-bottom-row">
+          
+        <div class="mobile-score-box">
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(7, 'm2', 's1', this.value)">
+          <span class="mobile-score-colon">:</span>
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(7, 'm2', 's2', this.value)">
+        </div>
+      
+        </div>
+      </div>
+    
+        </div>
+      
+        <div class="mobile-round-card">
+          <div class="mobile-round-top">
+            <span class="mobile-round-badge">第 9 轮</span>
+            <span class="mobile-round-rest">☕ 候场: 晓霞、进杰、晓欣</span>
+          </div>
+          
+      <div class="mobile-match-item court-1 ">
+        <div class="mobile-match-top-row">
+          <span class="mobile-match-tag">第17场</span>
+          <span class="mobile-team-name ">刘艳 / 冬儿</span>
+          
+          <span class="mobile-vs-badge">VS</span>
+          <span class="mobile-team-name ">鹏鹏 / 少文</span>
+          
+        </div>
+        <div class="mobile-match-bottom-row">
+          
+        <div class="mobile-score-box">
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(8, 'm1', 's1', this.value)">
+          <span class="mobile-score-colon">:</span>
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(8, 'm1', 's2', this.value)">
+        </div>
+      
+        </div>
+      </div>
+    
+          
+      <div class="mobile-match-item court-2 ">
+        <div class="mobile-match-top-row">
+          <span class="mobile-match-tag">第18场</span>
+          <span class="mobile-team-name ">芳舒 / 阿达</span>
+          
+          <span class="mobile-vs-badge">VS</span>
+          <span class="mobile-team-name ">森玉 / 阿尧</span>
+          
+        </div>
+        <div class="mobile-match-bottom-row">
+          
+        <div class="mobile-score-box">
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(8, 'm2', 's1', this.value)">
+          <span class="mobile-score-colon">:</span>
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(8, 'm2', 's2', this.value)">
+        </div>
+      
+        </div>
+      </div>
+    
+        </div>
+      
+        <div class="mobile-round-card">
+          <div class="mobile-round-top">
+            <span class="mobile-round-badge">第 10 轮</span>
+            <span class="mobile-round-rest">☕ 候场: 阿达、少文、阿尧</span>
+          </div>
+          
+      <div class="mobile-match-item court-1 ">
+        <div class="mobile-match-top-row">
+          <span class="mobile-match-tag">第19场</span>
+          <span class="mobile-team-name ">晓霞 / 冬儿</span>
+          
+          <span class="mobile-vs-badge">VS</span>
+          <span class="mobile-team-name ">刘艳 / 芳舒</span>
+          
+        </div>
+        <div class="mobile-match-bottom-row">
+          
+        <div class="mobile-score-box">
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(9, 'm1', 's1', this.value)">
+          <span class="mobile-score-colon">:</span>
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(9, 'm1', 's2', this.value)">
+        </div>
+      
+        </div>
+      </div>
+    
+          
+      <div class="mobile-match-item court-2 ">
+        <div class="mobile-match-top-row">
+          <span class="mobile-match-tag">第20场</span>
+          <span class="mobile-team-name ">进杰 / 鹏鹏</span>
+          
+          <span class="mobile-vs-badge">VS</span>
+          <span class="mobile-team-name ">晓欣 / 森玉</span>
+          
+        </div>
+        <div class="mobile-match-bottom-row">
+          
+        <div class="mobile-score-box">
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(9, 'm2', 's1', this.value)">
+          <span class="mobile-score-colon">:</span>
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(9, 'm2', 's2', this.value)">
+        </div>
+      
+        </div>
+      </div>
+    
+        </div>
+      
+        <div class="mobile-round-card">
+          <div class="mobile-round-top">
+            <span class="mobile-round-badge">第 11 轮</span>
+            <span class="mobile-round-rest">☕ 候场: 鹏鹏、芳舒、森玉</span>
+          </div>
+          
+      <div class="mobile-match-item court-1 ">
+        <div class="mobile-match-top-row">
+          <span class="mobile-match-tag">第21场</span>
+          <span class="mobile-team-name ">阿达 / 晓霞</span>
+          
+          <span class="mobile-vs-badge">VS</span>
+          <span class="mobile-team-name ">少文 / 刘艳</span>
+          
+        </div>
+        <div class="mobile-match-bottom-row">
+          
+        <div class="mobile-score-box">
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(10, 'm1', 's1', this.value)">
+          <span class="mobile-score-colon">:</span>
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(10, 'm1', 's2', this.value)">
+        </div>
+      
+        </div>
+      </div>
+    
+          
+      <div class="mobile-match-item court-2 ">
+        <div class="mobile-match-top-row">
+          <span class="mobile-match-tag">第22场</span>
+          <span class="mobile-team-name ">阿尧 / 进杰</span>
+          
+          <span class="mobile-vs-badge">VS</span>
+          <span class="mobile-team-name ">晓欣 / 冬儿</span>
+          
+        </div>
+        <div class="mobile-match-bottom-row">
+          
+        <div class="mobile-score-box">
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(10, 'm2', 's1', this.value)">
+          <span class="mobile-score-colon">:</span>
+          <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(10, 'm2', 's2', this.value)">
+        </div>
+      
+        </div>
+      </div>
+    
+        </div>
+      </div>
       </div>
     </div>
 
-    <!-- 底部专属纯文字极简规范 (无胶囊外框 · 通透原汁原味) -->
+    <!-- 积分榜 -->
+    <!-- 🏆 移动端视区 2：实时积分榜单卡片大容器 -->
+    <div class="card mobile-tab-view" id="leaderboardTabPane">
+      <div class="leaderboard-header">
+        <div>
+          <h3 style="margin-bottom: 2px;">🏆 实时个人积分榜 &amp; 赛后结算</h3>
+          <p style="font-size: 12px; color: var(--text-muted);">排序规则：胜场数优先 → 净胜分优先 → 总得分优先（特权顺延自动执行）</p>
+        </div>
+        <div class="admin-config-row admin-only">
+          <div class="vip-config-box">
+            <span>🏸 赛事期数：第</span>
+            <input type="number" id="editionInput" class="vip-input" style="width: 52px; text-align: center;" value="1" min="1" placeholder="1" title="仅需输入期数纯数字（如：1），系统将自动规范呈现" oninput="onAdminConfigChange()">
+            <span>期</span>
+          </div>
+          <div class="vip-config-box">
+            <span>👑 荣誉顺延：</span>
+            <input type="text" id="vipNamesInput" class="vip-input" value="种子选手" placeholder="特权选手姓名" title="如有多位请用逗号隔开；打入前列锁定荣誉榜首，奖励顺延下一名" oninput="onAdminConfigChange()">
+          </div>
+        </div>
+      </div>
+
+      <!-- 桌面端大表 -->
+      <div class="table-container desktop-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 65px;">排名</th>
+              <th>球星选手</th>
+              <th>已赛</th>
+              <th>胜 / 负</th>
+              <th>总得分</th>
+              <th>净胜分</th>
+              <th>赛后奖惩状态</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardBody"></tbody>
+        </table>
+      </div>
+
+      <!-- 移动端战神卡片流 -->
+      <div class="mobile-leaderboard-list" id="mobileLeaderboardList"></div>
+    </div>
+
+    <!-- 底部专属纯文字极简规范 -->
     <div class="custom-footer" onclick="handleFooterLogoClick()" title="思之所向·行之必达 (连点5次解锁管理员)">
       <span class="footer-slogan editable" id="footerSlogan">思之所向·行之必达</span>
       <span class="footer-dot">·</span>
@@ -1693,10 +2690,25 @@
     </div>
   </div>
 
-  <!-- 📱 移动端专属悬浮穿梭电梯 -->
-  <button type="button" class="mobile-floating-elevator" id="mobileElevatorBtn" onclick="handleElevatorClick()">
-    🏆 直达榜单
-  </button>
+  <!-- 📱 微信羽时代同款：沉浸式晶透底部导航栏 (TabBar) -->
+  <nav class="mobile-tabbar" id="mobileTabBar">
+    <button type="button" class="tabbar-item active" id="tabBtn_schedule" onclick="switchMobileTab('schedule')">
+      <span class="tab-icon">⏱️</span>
+      <span class="tab-label">赛程</span>
+    </button>
+    <button type="button" class="tabbar-item" id="tabBtn_leaderboard" onclick="switchMobileTab('leaderboard')">
+      <span class="tab-icon">🏆</span>
+      <span class="tab-label">榜单</span>
+    </button>
+    <button type="button" class="tabbar-item" id="tabBtn_rules" onclick="switchMobileTab('rules')">
+      <span class="tab-icon">📌</span>
+      <span class="tab-label">规则</span>
+    </button>
+    <button type="button" class="tabbar-item admin-only" id="tabBtn_admin" onclick="switchMobileTab('admin')">
+      <span class="tab-icon">🛠️</span>
+      <span class="tab-label">赛务</span>
+    </button>
+  </nav>
 
 </div>
 
@@ -2151,69 +3163,9 @@
 
   let isEditing = false;
   let isLockedMode = false;
-  let currentAppTab = 'schedule'; // 'schedule' | 'leaderboard' | 'rules'
-  let currentSelectedRound = null; // null 表示“全部轮次”，数字表示具体第几轮
   // 🎯 升级为支持多选球星追踪的 Set 集合模型 (空集合即代表全部显示)
   let activeFilterPlayers = new Set();
   let footerClickCount = 0;
-
-  /* ==========================================================================
-     🏸 羽时代小程序：分段选项卡 (Tab) 切换引擎
-     ========================================================================== */
-  function switchAppTab(tabName) {
-    currentAppTab = tabName;
-    ['schedule', 'leaderboard', 'rules'].forEach(name => {
-      const btn = document.getElementById(`tabBtn_${name}`);
-      const panel = document.getElementById(`tabPanel_${name}`);
-      if (btn) btn.classList.toggle('active', name === tabName);
-      if (panel) panel.classList.toggle('active', name === tabName);
-    });
-
-    // 切换至榜单时，自动自愈重算积分进度
-    if (tabName === 'leaderboard') {
-      renderLeaderboardAndProgress();
-    } else if (tabName === 'rules') {
-      renderRulesCards();
-    }
-  }
-
-  /* ==========================================================================
-     🏸 羽时代小程序：轮次横向滑动快速穿梭轴引擎
-     ========================================================================== */
-  function renderRoundNavigator() {
-    const nav = document.getElementById('roundNavWrapper');
-    if (!nav) return;
-
-    if (!Array.isArray(appState?.schedule) || appState.schedule.length === 0) {
-      nav.style.display = 'none';
-      nav.innerHTML = '';
-      return;
-    }
-
-    nav.style.display = 'flex';
-    const totalRounds = appState.schedule.length;
-    let html = `
-      <span class="round-nav-pill ${currentSelectedRound === null ? 'active' : ''}" onclick="selectRoundFilter(null)">
-        🔥 全部轮次 (${totalRounds}轮)
-      </span>
-    `;
-
-    for (let r = 1; r <= totalRounds; r++) {
-      const isAct = (currentSelectedRound === r);
-      html += `
-        <span class="round-nav-pill ${isAct ? 'active' : ''}" onclick="selectRoundFilter(${r})">
-          第 ${r} 轮
-        </span>
-      `;
-    }
-    nav.innerHTML = html;
-  }
-
-  function selectRoundFilter(roundNum) {
-    currentSelectedRound = roundNum;
-    renderRoundNavigator();
-    renderScheduleTable();
-  }
   let footerClickTimer = null;
   let currentPreviewBlob = { dataUrl: '', fileName: '' };
 
@@ -3561,50 +4513,82 @@
   }
 
   /* ==========================================================================
-     📱 移动端规则卡片折叠与悬浮穿梭电梯引擎
+     📱 微信羽时代同款：App 级移动端视区切换器与轮次穿梭轨引擎
      ========================================================================== */
-  function toggleMobileRules() {
-    const grid = document.getElementById('infoGridContainer');
-    const bar = document.getElementById('mobileRulesBar');
-    const arrow = document.getElementById('mobileRulesArrow');
-    if (!grid || !bar) return;
+  let currentActiveMobileTab = 'schedule'; // 'schedule' | 'leaderboard' | 'rules' | 'admin'
+  let currentSelectedRound = 0; // 0 代表全部轮次
 
-    const isExpanded = grid.classList.toggle('mobile-show');
-    bar.classList.toggle('is-expanded', isExpanded);
-    if (arrow) arrow.innerText = isExpanded ? '收起 ▴' : '展开 ▾';
-  }
+  function switchMobileTab(tabKey) {
+    currentActiveMobileTab = tabKey;
 
-  // 悬浮电梯平滑穿梭跳转
-  function handleElevatorClick() {
-    const leaderboardCard = document.getElementById('mobileLeaderboardList')?.closest('.card');
-    const scheduleCard = document.getElementById('scheduleTableTitle')?.closest('.card');
-    const btn = document.getElementById('mobileElevatorBtn');
-    if (!leaderboardCard || !scheduleCard || !btn) return;
+    // 1. 同步底部 TabBar 激活药丸状态
+    ['schedule', 'leaderboard', 'rules', 'admin'].forEach(key => {
+      const btn = document.getElementById(`tabBtn_${key}`);
+      if (btn) btn.classList.toggle('active', key === tabKey);
+    });
 
-    const isNearLeaderboard = btn.getAttribute('data-target') === 'schedule';
+    // 2. 调度对应容器呈现（桌面端始终全显，仅在手机端视区切换）
+    const schedulePane = document.getElementById('scheduleTabPane');
+    const leaderboardPane = document.getElementById('leaderboardTabPane');
+    const rulesPane = document.getElementById('infoGridContainer');
 
-    if (isNearLeaderboard) {
-      scheduleCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } else {
-      leaderboardCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (window.innerWidth <= 768) {
+      if (schedulePane) schedulePane.classList.toggle('active-tab', tabKey === 'schedule' || tabKey === 'admin');
+      if (leaderboardPane) leaderboardPane.classList.toggle('active-tab', tabKey === 'leaderboard');
+      if (rulesPane) rulesPane.classList.toggle('active-tab', tabKey === 'rules');
+
+      // 若点选【赛务】，自动平滑滚动并展开赛务抽屉
+      if (tabKey === 'admin') {
+        const toolsDrawer = document.getElementById('tableToolsCollapse');
+        const toolsBtn = document.getElementById('mobileToolsToggleBtn');
+        if (toolsDrawer && !toolsDrawer.classList.contains('is-open')) {
+          toolsDrawer.classList.add('is-open');
+          if (toolsBtn) {
+            toolsBtn.classList.add('active');
+            toolsBtn.innerHTML = '🛠️ 收起工具 ▴';
+          }
+        }
+        toolsDrawer?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     }
   }
 
-  // 智能感知滚动位置，自动翻转电梯按钮文案
-  window.addEventListener('scroll', function() {
-    const btn = document.getElementById('mobileElevatorBtn');
-    const leaderboardCard = document.getElementById('mobileLeaderboardList')?.closest('.card');
-    if (!btn || !leaderboardCard || window.innerWidth > 768) return;
+  // 渲染横向滚动穿梭轨
+  function renderMobileRoundTrack() {
+    const track = document.getElementById('mobileRoundTrack');
+    if (!track) return;
 
-    const rect = leaderboardCard.getBoundingClientRect();
-    if (rect.top <= window.innerHeight * 0.6) {
-      btn.innerHTML = '⏱️ 回到赛程';
-      btn.setAttribute('data-target', 'schedule');
-    } else {
-      btn.innerHTML = '🏆 直达榜单';
-      btn.setAttribute('data-target', 'leaderboard');
+    const totalRounds = Array.isArray(appState.schedule) ? appState.schedule.length : 0;
+    if (totalRounds <= 1) {
+      track.style.display = 'none';
+      return;
     }
-  }, { passive: true });
+    track.style.display = 'flex';
+
+    let html = `<button type="button" class="round-pill-btn ${currentSelectedRound === 0 ? 'active' : ''}" onclick="selectMobileRound(0)">全部轮次</button>`;
+    for (let r = 1; r <= totalRounds; r++) {
+      html += `<button type="button" class="round-pill-btn ${currentSelectedRound === r ? 'active' : ''}" onclick="selectMobileRound(${r})">第${r}轮</button>`;
+    }
+    track.innerHTML = html;
+  }
+
+  // 点击轮次药丸：执行精准显示
+  function selectMobileRound(roundNum) {
+    currentSelectedRound = roundNum;
+    renderMobileRoundTrack();
+
+    const roundCards = document.querySelectorAll('.mobile-round-card');
+    roundCards.forEach((card, idx) => {
+      const cardRound = idx + 1;
+      if (roundNum === 0 || cardRound === roundNum) {
+        card.classList.remove('is-hidden-by-round');
+      } else {
+        card.classList.add('is-hidden-by-round');
+      }
+    });
+  }
 
   /* ==========================================================================
      🔍 球星追踪多选引擎 (Multi-Player Tracking Engine)
@@ -3757,15 +4741,7 @@
     let desktopHtml = '';
     let mobileHtml = '';
 
-    // 渲染或刷新轮次快速穿梭轴
-    renderRoundNavigator();
-
     appState.schedule.forEach((item, rIdx) => {
-      // 🎯 若用户在羽时代穿梭轴中点选了特定轮次，则瞬时仅聚焦展示该轮对阵
-      if (currentSelectedRound !== null && item.round !== currentSelectedRound) {
-        return;
-      }
-
       const m1Html = renderCourtCell(item.m1, 1, rIdx, 'm1', canContentEdit);
       const m2Html = isSingleCourt ? '' : `<td>${renderCourtCell(item.m2, 2, rIdx, 'm2', canContentEdit)}</td>`;
 
@@ -3783,8 +4759,11 @@
         </tr>
       `;
 
+      // 检查当前轮次是否被横向穿梭轨隐藏
+      const isCardHidden = (currentSelectedRound !== 0 && item.round !== currentSelectedRound);
+
       mobileHtml += `
-        <div class="mobile-round-card">
+        <div class="mobile-round-card ${isCardHidden ? 'is-hidden-by-round' : ''}" data-round="${item.round}">
           <div class="mobile-round-top">
             <span class="mobile-round-badge">第 ${item.round} 轮</span>
             <span class="mobile-round-rest">${(item.rest && item.rest !== '全员上场') ? ('☕ 候场: ' + restText) : '⚡ 全员上场'}</span>
@@ -3797,14 +4776,17 @@
 
     if (tbody) tbody.innerHTML = desktopHtml;
     if (mobileContainer) mobileContainer.innerHTML = mobileHtml;
+
+    // 同步刷新羽时代横向轮次滑轨
+    renderMobileRoundTrack();
   }
 
+  /* 🏸 微信羽时代同款：红蓝对阵竞技记分板卡片 */
   function renderMobileMatchItem(match, courtNum, rIdx, mKey, hasActiveFilter) {
     if (!match) return '';
 
     const allMatchPlayers = [...extractPlayersFromTeam(match.t1), ...extractPlayersFromTeam(match.t2)];
     const selectedArr = Array.from(activeFilterPlayers);
-    // 🎯 严格“且”逻辑：必须同时包含所有被勾选的球星
     const isItemHighlighted = hasActiveFilter && (selectedArr.length > 0) && selectedArr.every(p => allMatchPlayers.includes(p));
 
     const n1 = parseInt(match.s1, 10), n2 = parseInt(match.s2, 10);
@@ -3815,7 +4797,7 @@
     let scoreControlHtml = '';
     if (isLockedMode) {
       scoreControlHtml = hasScore 
-        ? `<div class="score-readonly-pill"><span>比分：${n1} : ${n2}</span></div>` 
+        ? `<div class="score-readonly-pill"><span>${n1} : ${n2}</span></div>` 
         : `<div class="score-readonly-pill is-pending"><span>⏳ 待开赛</span></div>`;
     } else {
       scoreControlHtml = `
@@ -3829,16 +4811,20 @@
 
     return `
       <div class="mobile-match-item court-${courtNum} ${isItemHighlighted ? 'is-highlighted' : ''}">
-        <div class="mobile-match-top-row">
-          <span class="mobile-match-tag">第${match.num || 1}场</span>
-          <span class="mobile-team-name ${t1Win ? 'win' : ''}">${escapeHtml(match.t1)}</span>
-          ${t1Win ? '<span class="mobile-win-trophy" title="获胜">🏆</span>' : ''}
-          <span class="mobile-vs-badge">VS</span>
-          <span class="mobile-team-name ${t2Win ? 'win' : ''}">${escapeHtml(match.t2)}</span>
-          ${t2Win ? '<span class="mobile-win-trophy" title="获胜">🏆</span>' : ''}
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <span class="mobile-match-tag">第${match.num || 1}场 · ${courtNum === 1 ? '🟢 场地1' : '🔵 场地2'}</span>
+          ${hasScore ? (t1Win ? '<span style="font-size:11px; font-weight:800; color:#059669;">🏆 红队获胜</span>' : (t2Win ? '<span style="font-size:11px; font-weight:800; color:#0284c7;">🏆 蓝队获胜</span>' : '')) : '<span style="font-size:11px; color:#94a3b8;">未开赛</span>'}
         </div>
-        <div class="mobile-match-bottom-row">
-          ${scoreControlHtml}
+        <div class="match-arena-row">
+          <div class="arena-team left">
+            <span class="arena-team-name ${t1Win ? 'is-winner' : (t2Win ? 'is-loser' : '')}">${escapeHtml(match.t1)}</span>
+          </div>
+          <div class="arena-score-center">
+            ${scoreControlHtml}
+          </div>
+          <div class="arena-team right">
+            <span class="arena-team-name ${t2Win ? 'is-winner' : (t1Win ? 'is-loser' : '')}">${escapeHtml(match.t2)}</span>
+          </div>
         </div>
       </div>
     `;
@@ -5255,25 +6241,53 @@
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, width, height);
 
+        // 🏛️ 顶级无界高斯双层柔光 (Feathered Ambient Bloom · 彻底消灭硬边界)
+        
+        // A. 外层深空极光基底 (超广角椭圆各向渐隐 · 烘托纯净微晶环境)
         ctx.save();
-        const topAura = ctx.createRadialGradient(width / 2, 60, 30, width / 2, 220, 480);
-        topAura.addColorStop(0, 'rgba(52, 211, 153, 0.22)');
-        topAura.addColorStop(0.5, 'rgba(16, 185, 129, 0.06)');
-        topAura.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        ctx.fillStyle = topAura;
-        ctx.fillRect(0, 0, width, 600);
+        ctx.translate(width / 2, -20);
+        ctx.scale(1.3, 0.75); // 变形椭圆：横向舒展宽宏，纵向温和垂落
+        const ambientBloomGrad = ctx.createRadialGradient(0, 0, 40, 0, 0, 680);
+        ambientBloomGrad.addColorStop(0.00, 'rgba(52, 211, 153, 0.13)'); // 薄荷翡翠透光
+        ambientBloomGrad.addColorStop(0.28, 'rgba(16, 185, 129, 0.07)'); // 中段温和沉浸
+        ambientBloomGrad.addColorStop(0.65, 'rgba(4, 47, 46, 0.02)');   // 几近透明
+        ambientBloomGrad.addColorStop(1.00, 'rgba(4, 47, 46, 0)');      // 100% 无缝融入深邃墨绿背景
+        ctx.fillStyle = ambientBloomGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, 680, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
 
-        const auraGrad = ctx.createLinearGradient(width * 0.2, 0, width * 0.8, 0);
-        auraGrad.addColorStop(0, 'rgba(52, 211, 153, 0)');
-        auraGrad.addColorStop(0.5, 'rgba(52, 211, 153, 0.85)');
-        auraGrad.addColorStop(1, 'rgba(52, 211, 153, 0)');
-        ctx.fillStyle = auraGrad;
-        ctx.fillRect(width * 0.2, 0, width * 0.6, 2.5);
+        // B. 核心品牌区柔焦水滴光 (Focus Bloom · 纯净通透，绝无几何切线)
+        ctx.save();
+        ctx.translate(width / 2, 25);
+        ctx.scale(1.15, 0.65); // 聚拢包裹 Logo、品牌名与口号
+        const focusBloomGrad = ctx.createRadialGradient(0, 0, 10, 0, 0, 360);
+        focusBloomGrad.addColorStop(0.00, 'rgba(255, 255, 255, 0.15)'); // 顶峰微白高光，纯净不刺眼
+        focusBloomGrad.addColorStop(0.22, 'rgba(167, 243, 208, 0.09)'); // 极润薄荷透青
+        focusBloomGrad.addColorStop(0.58, 'rgba(52, 211, 153, 0.03)');
+        focusBloomGrad.addColorStop(1.00, 'rgba(0, 0, 0, 0)');          // 360°平滑高斯无感消散
+        ctx.fillStyle = focusBloomGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, 360, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // C. 顶边极细丝绸微光丝 (0.9px 微晶收口，精致典雅，杜绝粗条)
+        ctx.save();
+        const hairlineGrad = ctx.createLinearGradient(width / 2 - 160, 0, width / 2 + 160, 0);
+        hairlineGrad.addColorStop(0.00, 'rgba(52, 211, 153, 0)');
+        hairlineGrad.addColorStop(0.30, 'rgba(167, 243, 208, 0.38)');
+        hairlineGrad.addColorStop(0.50, 'rgba(255, 255, 255, 0.65)');
+        hairlineGrad.addColorStop(0.70, 'rgba(167, 243, 208, 0.38)');
+        hairlineGrad.addColorStop(1.00, 'rgba(52, 211, 153, 0)');
+        ctx.fillStyle = hairlineGrad;
+        ctx.fillRect(width / 2 - 160, 0, 320, 0.9);
+        ctx.restore();
       }
 
-      // 2. 标题区
-      const headerTopY = 64;
+      // 2. 品牌中岛 Logo 纯净渲染（移除局部杂乱圆盘，通透沐浴于主光锥下）
+      const headerTopY = 54;
       let logoDrawn = false;
       const logoImg = document.getElementById('companyLogoImg');
       const logoCenterY = headerTopY + 44;
@@ -5288,12 +6302,7 @@
           const dw = nw * scale;
           const dh = nh * scale;
 
-          const glowGrad = ctx.createRadialGradient(width / 2, logoCenterY, 10, width / 2, logoCenterY, dw * 0.75);
-          glowGrad.addColorStop(0, 'rgba(52, 211, 153, 0.28)');
-          glowGrad.addColorStop(1, 'rgba(52, 211, 153, 0)');
-          ctx.fillStyle = glowGrad;
-          ctx.fillRect(width / 2 - dw, logoCenterY - dh, dw * 2, dh * 2);
-
+          // 纯粹通透落图，直接享受体积锥光的自然投射
           ctx.drawImage(logoImg, (width - dw) / 2, logoCenterY - dh / 2, dw, dh);
           logoDrawn = true;
         } catch (e) { logoDrawn = false; }
@@ -5319,9 +6328,9 @@
         ctx.restore();
       }
 
-      // 1. 顶部主视觉标题（800 38px 雅致字重 · 恢复与Logo之间的纯净空间）
+      // 1. 顶部主视觉标题（系统性上移至 172px，舒展大气）
       const brandName = (document.getElementById('brandName')?.innerText || '球个乐羽毛球').trim();
-      const brandTitleY = headerTopY + 128;
+      const brandTitleY = headerTopY + 118;
       ctx.save();
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -5337,10 +6346,10 @@
       ctx.fillText(brandName, width / 2, brandTitleY);
       ctx.restore();
 
-      // 2. Slogan 品牌标语（渐进式极光羽翼微流线）
+      // 2. Slogan 品牌标语（渐进式双翼微流线 · 上移同步）
       const rawSlogan = (document.getElementById('brandSlogan')?.innerText || '⚡ 挥拍充气 · 上班发力').trim();
       const cleanSlogan = rawSlogan.replace(/^[“"”\s]+|[“"”\s]+$/g, '');
-      const sloganY = headerTopY + 176;
+      const sloganY = headerTopY + 162;
 
       ctx.save();
       ctx.font = '600 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
@@ -5353,12 +6362,10 @@
       ctx.textBaseline = 'middle';
       ctx.fillText(cleanSlogan, width / 2, sloganY);
 
-      // 🎯 渐进式双翼微流线 (两端向外自然渐隐 · 拒绝生硬截断)
       const wingW = 54, wingGap = 14;
       const leftWingStart = width / 2 - sloganW / 2 - wingGap;
       const rightWingStart = width / 2 + sloganW / 2 + wingGap;
 
-      // 左翼渐进流线：外侧 0% ➔ 内侧 75%
       const leftGrad = ctx.createLinearGradient(leftWingStart - wingW, 0, leftWingStart, 0);
       leftGrad.addColorStop(0, 'rgba(253, 224, 71, 0)');
       leftGrad.addColorStop(1, 'rgba(253, 224, 71, 0.75)');
@@ -5369,7 +6376,6 @@
       ctx.lineTo(leftWingStart, sloganY);
       ctx.stroke();
 
-      // 右翼渐进流线：内侧 75% ➔ 外侧 0%
       const rightGrad = ctx.createLinearGradient(rightWingStart, 0, rightWingStart + wingW, 0);
       rightGrad.addColorStop(0, 'rgba(253, 224, 71, 0.75)');
       rightGrad.addColorStop(1, 'rgba(253, 224, 71, 0)');
@@ -5381,8 +6387,8 @@
       ctx.stroke();
       ctx.restore();
 
-      // 3. 赛事奖惩规则（纯文字高端商务微晶排版）
-      const contractCenterY = sloganY + 42;
+      // 3. 赛事奖惩规则（纯文字商务微晶排版 · 上移至 254px）
+      const contractCenterY = sloganY + 38;
       const actualHitVips = ranked.filter(p => p.statusType === 'vip').map(p => p.name);
       const deferNotice = actualHitVips.length > 0 ? ` (${actualHitVips.join('、')}仅荣誉榜首·奖励顺延)` : '';
 
@@ -5402,7 +6408,6 @@
         const mainW = ctx.measureText(mainRuleText).width;
         ctx.font = '500 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", sans-serif';
         const deferW = ctx.measureText(deferNotice).width;
-
         const totalW = mainW + deferW;
         const startX = (width - totalW) / 2;
 
@@ -5429,8 +6434,8 @@
       }
       ctx.restore();
 
-      // 4. 纯文字积分排序规则
-      const ruleRuleY = contractCenterY + 32;
+      // 4. 纯文字积分排序规则（上移至 282px）
+      const ruleRuleY = contractCenterY + 28;
       ctx.save();
       ctx.font = '500 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", sans-serif';
       ctx.fillStyle = 'rgba(203, 213, 225, 0.72)';
@@ -5439,27 +6444,203 @@
       ctx.fillText('积分排序规则：胜场数优先  ➔  净胜分优先  ➔  总得分优先', width / 2, ruleRuleY);
       ctx.restore();
 
-      // 🎯 5. 🏛️ 专业赛事归档时间戳微印（下沉至排序规则正下方 · 典雅收口）
+      // 5. 🏛️ 右上角勋章：微提至 Y:168，半径 92px，下沿严密平齐规则底线
       const now = new Date();
       const yyyy = now.getFullYear();
       const mm = String(now.getMonth() + 1).padStart(2, '0');
       const dd = String(now.getDate()).padStart(2, '0');
-      const dateStr = `${yyyy}.${mm}.${dd}`;
+      const sealDateStr = `${yyyy}.${mm}.${dd}`;
 
       const rawEd = (appState?.tournamentEdition || document.getElementById('editionInput')?.value || '1').trim();
       const edNum = rawEd.replace(/\D/g, '') || '1';
-      const archiveStampText = `• ${dateStr} · 第 ${edNum} 期战报 •`;
+      const sealPeriodText = `第 ${edNum} 期`;
 
-      const archiveStampY = ruleRuleY + 24;
-      ctx.save();
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.font = '500 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace';
-      ctx.fillStyle = 'rgba(203, 213, 225, 0.58)';
-      ctx.fillText(archiveStampText, width / 2, archiveStampY);
-      ctx.restore();
+      const drawLuxuryGoldSeal = (sealX, sealY, radius, periodText, dateText) => {
+        ctx.save();
+        ctx.translate(sealX, sealY);
 
-      // 6. 坐标轴与 6~12 人自适应增高呼吸卡片流
+        const goldGrad = ctx.createLinearGradient(-radius, -radius, radius, radius);
+        goldGrad.addColorStop(0.00, '#FFE8A3');
+        goldGrad.addColorStop(0.25, '#D4AF37');
+        goldGrad.addColorStop(0.50, '#FFF5D6');
+        goldGrad.addColorStop(0.75, '#996C16');
+        goldGrad.addColorStop(1.00, '#E6C265');
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+        const emeraldInnerGrad = ctx.createRadialGradient(0, -15, 10, 0, 0, radius);
+        emeraldInnerGrad.addColorStop(0.00, '#044233');
+        emeraldInnerGrad.addColorStop(0.70, '#02261d');
+        emeraldInnerGrad.addColorStop(1.00, '#01150f');
+        ctx.fillStyle = emeraldInnerGrad;
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 232, 163, 0.075)';
+        ctx.lineWidth = 0.8;
+        const rayCount = 24;
+        for (let i = 0; i < rayCount; i++) {
+          const angle = (i * Math.PI * 2) / rayCount;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(angle) * 16, Math.sin(angle) * 16);
+          ctx.lineTo(Math.cos(angle) * (radius - 18), Math.sin(angle) * (radius - 18));
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(212, 175, 55, 0.5)';
+        ctx.shadowBlur = 18;
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+        ctx.strokeStyle = goldGrad;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.beginPath();
+        ctx.arc(0, 0, radius - 3.5, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255, 245, 214, 0.65)';
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+
+        const dotCount = 48;
+        for (let i = 0; i < dotCount; i++) {
+          const angle = (i * Math.PI * 2) / dotCount;
+          const dotR = radius - 7;
+          ctx.beginPath();
+          ctx.arc(Math.cos(angle) * dotR, Math.sin(angle) * dotR, 1.2, 0, Math.PI * 2);
+          ctx.fillStyle = '#FFE5A3';
+          ctx.fill();
+        }
+
+        ctx.beginPath();
+        ctx.arc(0, 0, radius - 11, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255, 245, 214, 0.6)';
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(0, 0, radius - 14, 0, Math.PI * 2);
+        ctx.strokeStyle = goldGrad;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(0, 0, radius - 17, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(212, 175, 55, 0.35)';
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+
+        const shuttleSvgD = 'M955.943385 504.713846c-13.508923-7.483077-48.836923-11.106462-70.025847-12.642461 17.211077-23.906462-19.062154-92.947692-23.867076-97.713231-4.253538-4.253538-59.785846-33.673846-88.615385-27.569231 6.025846-28.908308-23.355077-84.361846-27.648-88.615385-4.332308-4.332308-59.785846-33.673846-88.615385-27.56923 6.025846-28.908308-23.355077-84.361846-27.56923-88.694154-4.844308-4.844308-75.736615-42.062769-98.697847-23.04-1.102769-21.307077-4.135385-57.186462-11.657846-70.813539-11.067077-19.849846-52.105846-53.956923-70.537846 1.654154L228.509538 595.101538l1.772308-1.851076 24.812308 24.812307 84.086154-133.513846 28.356923 28.356923-87.433846 130.166154 17.526153 17.486769 100.233847-117.366154 27.726769 27.687385-103.424 114.136615 16.659692 16.580923 114.215385-103.424 27.608615 27.805539-117.366154 100.273231 17.447385 17.447384 130.284308-87.433846 28.435692 28.435692-133.632 84.007385 24.891077 24.930462-1.811692 1.772307 525.430153-220.16c55.532308-18.432 21.464615-59.549538 1.575385-70.537846z m-550.596923-48.049231l-29.853539-29.932307 33.319385-52.932923c7.68-11.736615 22.488615-16.777846 33.083077-11.106462 10.633846 5.710769 12.996923 19.849846 5.316923 31.625846l-41.826462 62.306462z m64.984615 64.866462l-29.105231-29.065846 42.614154-49.821539c9.412923-10.633846 24.418462-13.154462 33.555692-5.513846 9.176615 7.640615 8.900923 22.449231-0.393846 33.004308l-46.631384 51.436308z m61.124923 61.085538l-29.144615-29.065846 51.475692-46.592c10.594462-9.334154 25.403077-9.531077 33.043692-0.393846 7.601231 9.137231 5.12 24.142769-5.592615 33.516308l-49.782154 42.535384z m118.705231 32.492308l-52.932923 33.240615-29.932308-29.853538 62.345846-41.826462c11.736615-7.68 25.954462-5.316923 31.625846 5.316924 5.592615 10.633846 0.630154 25.442462-11.106461 33.122461z m-566.035693 124.455385l-0.787692 0.708923C26.112 797.538462 24.576 888.792615 79.872 944.088615c55.335385 55.335385 146.589538 53.838769 203.815385-3.465846a9.058462 9.058462 0 0 0 0.708923-0.787692l86.488615-86.409846-200.388923-200.388923-86.370462 86.567384z m93.696 191.015384c-13.075692 13.036308-42.614154 4.726154-65.929846-18.628923-23.355077-23.315692-31.665231-52.854154-18.628923-65.929846 13.075692-13.036308 32.452923 5.395692 55.768616 28.750769 23.394462 23.355077 41.905231 42.732308 28.750769 55.808z';
+        
+        ctx.save();
+        ctx.translate(0, -34);
+        const shuttleScale = 27 / 1024;
+        ctx.scale(shuttleScale, shuttleScale);
+        ctx.translate(-500, -600);
+
+        const shuttlePath = new Path2D(shuttleSvgD);
+        ctx.fillStyle = goldGrad;
+        ctx.shadowColor = 'rgba(255, 232, 163, 0.45)';
+        ctx.shadowBlur = 8;
+        ctx.fill(shuttlePath);
+
+        ctx.beginPath();
+        ctx.arc(175, 935, 34, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        const drawWing = (startX, endX, y) => {
+          const wGrad = ctx.createLinearGradient(startX, y, endX, y);
+          wGrad.addColorStop(0, 'rgba(212, 175, 55, 0)');
+          wGrad.addColorStop(1, 'rgba(255, 232, 163, 0.75)');
+          ctx.beginPath();
+          ctx.moveTo(startX, y);
+          ctx.lineTo(endX, y);
+          ctx.strokeStyle = wGrad;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        };
+        drawWing(-62, -40, 10);
+        drawWing(62, 40, 10);
+        ctx.restore();
+
+        ctx.save();
+        ctx.font = '900 32px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", sans-serif';
+        ctx.fillStyle = goldGrad;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
+        ctx.shadowBlur = 6;
+        ctx.shadowOffsetY = 3;
+        ctx.fillText(periodText, 0, 10);
+        ctx.restore();
+
+        ctx.save();
+        ctx.font = '600 10px "Helvetica Neue", Arial, sans-serif';
+        ctx.fillStyle = 'rgba(255, 236, 174, 0.88)';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.letterSpacing = '1px';
+        const dateCenterY = 37;
+        ctx.fillText(dateText, 0, dateCenterY);
+
+        const dateMetrics = ctx.measureText(dateText);
+        const dateHalfW = dateMetrics.width / 2;
+        const lineInnerGap = 6;
+        const lineOuterMargin = radius - 28;
+
+        const drawDiamondPin = (x, y) => {
+          ctx.save();
+          ctx.fillStyle = '#FFECAE';
+          ctx.beginPath();
+          ctx.moveTo(x, y - 2);
+          ctx.lineTo(x + 1.4, y);
+          ctx.lineTo(x, y + 2);
+          ctx.lineTo(x - 1.4, y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        };
+
+        const leftInnerX = -(dateHalfW + lineInnerGap);
+        const leftOuterX = -lineOuterMargin;
+        const leftLineGrad = ctx.createLinearGradient(leftOuterX, dateCenterY, leftInnerX, dateCenterY);
+        leftLineGrad.addColorStop(0.0, 'rgba(212, 175, 55, 0)');
+        leftLineGrad.addColorStop(1.0, 'rgba(255, 236, 174, 0.85)');
+        ctx.beginPath();
+        ctx.moveTo(leftOuterX, dateCenterY);
+        ctx.lineTo(leftInnerX, dateCenterY);
+        ctx.strokeStyle = leftLineGrad;
+        ctx.lineWidth = 0.9;
+        ctx.stroke();
+        drawDiamondPin(leftInnerX - 1.5, dateCenterY);
+
+        const rightInnerX = dateHalfW + lineInnerGap;
+        const rightOuterX = lineOuterMargin;
+        const rightLineGrad = ctx.createLinearGradient(rightOuterX, dateCenterY, rightInnerX, dateCenterY);
+        rightLineGrad.addColorStop(0.0, 'rgba(212, 175, 55, 0)');
+        rightLineGrad.addColorStop(1.0, 'rgba(255, 236, 174, 0.85)');
+        ctx.beginPath();
+        ctx.moveTo(rightOuterX, dateCenterY);
+        ctx.lineTo(rightInnerX, dateCenterY);
+        ctx.strokeStyle = rightLineGrad;
+        ctx.lineWidth = 0.9;
+        ctx.stroke();
+        drawDiamondPin(rightInnerX + 1.5, dateCenterY);
+
+        ctx.restore();
+        ctx.restore();
+      };
+
+      drawLuxuryGoldSeal(915, 168, 92, sealPeriodText, sealDateStr);
+
+      // 6. 坐标轴与 7~12 人智能黄金动态自适应引擎
       const AXIS_RANK_C = 88;
       const AXIS_NAME_L = 155;
       const AXIS_WINLOSS_R = 475;
@@ -5467,29 +6648,40 @@
       const AXIS_HONOR_C = 875;
 
       const N = ranked.length;
-      const qrReservedHeight = 220;
-      const availableTop = archiveStampY + 20;
-      const availableBottom = height - qrReservedHeight - 15;
+      
+      // 🎯 物理边界联动：二维码舱固定高度 272px，底部边距 18px ➔ dockY = 1630px
+      const targetDockY = height - 272 - 18;
+      
+      // 榜单起始起跑线上移至 312px，底部设置 36px 绝对隔离红线
+      const availableTop = ruleRuleY + 30;
+      const availableBottom = targetDockY - 36;
       const totalAvailableSpace = availableBottom - availableTop;
 
       const thBoxH = 34;
-      const thToCardGap = 14;
+      const thToCardGap = 12;
 
+      // 🎯 7 ~ 12 人黄金卡片规格表 (高度保证挺拔，间距梯度收敛)
       let rGap = 16, baseHeight = 98;
-      if (N <= 6) { rGap = 28; baseHeight = 138; }
-      else if (N === 7) { rGap = 24; baseHeight = 126; }
-      else if (N === 8) { rGap = 20; baseHeight = 116; }
-      else if (N === 9) { rGap = 18; baseHeight = 106; }
-      else if (N === 10) { rGap = 16; baseHeight = 98; }
-      else if (N === 11) { rGap = 14; baseHeight = 92; }
-      else { rGap = 12; baseHeight = 86; }
-
-      const calcTotalH = thBoxH + thToCardGap + (N * baseHeight) + ((N - 1) * rGap);
-      if (calcTotalH > totalAvailableSpace) {
-        baseHeight = Math.floor((totalAvailableSpace - thBoxH - thToCardGap - (N - 1) * 10) / N);
-        rGap = 10;
+      if (N <= 6) { rGap = 26; baseHeight = 132; }
+      else if (N === 7) { rGap = 22; baseHeight = 120; }
+      else if (N === 8) { rGap = 18; baseHeight = 112; }
+      else if (N === 9) { rGap = 16; baseHeight = 104; }
+      else if (N === 10) { rGap = 14; baseHeight = 96; }
+      else if (N === 11) { rGap = 12; baseHeight = 88; }
+      else if (N === 12) { rGap = 11; baseHeight = 84; }
+      else {
+        rGap = Math.max(6, Math.floor((totalAvailableSpace - 46) / (N * 6.5)));
+        baseHeight = Math.floor((totalAvailableSpace - 46 - (N - 1) * rGap) / N);
       }
 
+      // 动态阻尼防护自愈
+      const calcTotalH = thBoxH + thToCardGap + (N * baseHeight) + ((N - 1) * rGap);
+      if (calcTotalH > totalAvailableSpace) {
+        rGap = 10;
+        baseHeight = Math.floor((totalAvailableSpace - thBoxH - thToCardGap - (N - 1) * rGap) / N);
+      }
+
+      // 上下垂直自动居中平衡
       const totalCardsH = (N * baseHeight) + ((N - 1) * rGap);
       const centerOffset = Math.max(0, Math.floor((totalAvailableSpace - (thBoxH + thToCardGap + totalCardsH)) / 2));
       const thBoxY = availableTop + centerOffset;
@@ -5705,19 +6897,54 @@
         curY += rHeight + rGap;
       });
 
-      // 6. 🏆 底部行业旗舰级二维码展位 (210px 黄金尺寸 · 高定微晶交互导引舱)
-      const qrSize = 210;
-      const qrCenterY = height - 155;
-      const qrX = (width - qrSize) / 2;
-      const qrY = qrCenterY - qrSize / 2 - 16;
+      // 6. 🏆 行业顶级高定微晶悬浮舱 (纯粹单行大方指引 · 钛金四角对焦标靶)
+      const dockW = 324;
+      const dockH = 272; // 高度优化为 272px，纯净单行更显透气利落
+      const dockX = (width - dockW) / 2;
+      const dockY = height - dockH - 18;
 
       ctx.save();
-      const auraGrad = ctx.createRadialGradient(width / 2, qrY + qrSize / 2, 20, width / 2, qrY + qrSize / 2, qrSize * 0.7);
-      auraGrad.addColorStop(0, 'rgba(52, 211, 153, 0.16)');
-      auraGrad.addColorStop(0.65, 'rgba(16, 185, 129, 0.05)');
-      auraGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = auraGrad;
-      ctx.fillRect(width / 2 - qrSize, qrY - 20, qrSize * 2, qrSize + 40);
+
+      // A. 悬浮底台微光背晕 (Outer Aura Glow)
+      const dockGlow = ctx.createRadialGradient(width / 2, dockY + dockH / 2, 40, width / 2, dockY + dockH / 2, dockW * 0.7);
+      dockGlow.addColorStop(0, 'rgba(52, 211, 153, 0.16)');
+      dockGlow.addColorStop(0.7, 'rgba(16, 185, 129, 0.04)');
+      dockGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = dockGlow;
+      ctx.fillRect(dockX - 40, dockY - 30, dockW + 80, dockH + 60);
+
+      // B. 一体化微晶悬浮底台 (深墨翡翠毛玻璃质感 · 物理深景深)
+      ctx.save();
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') ctx.roundRect(dockX, dockY, dockW, dockH, 20);
+      else ctx.rect(dockX, dockY, dockW, dockH);
+      ctx.closePath();
+
+      const dockGrad = ctx.createLinearGradient(dockX, dockY, dockX, dockY + dockH);
+      dockGrad.addColorStop(0.00, 'rgba(3, 44, 34, 0.88)');
+      dockGrad.addColorStop(0.65, 'rgba(2, 28, 22, 0.94)');
+      dockGrad.addColorStop(1.00, 'rgba(1, 18, 14, 0.98)');
+      ctx.fillStyle = dockGrad;
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+      ctx.shadowBlur = 24;
+      ctx.shadowOffsetY = 6;
+      ctx.fill();
+
+      // C. 舱体香槟钛金微倒角外框 (0.9px 极细微金属丝)
+      ctx.shadowColor = 'transparent';
+      const borderGrad = ctx.createLinearGradient(dockX, dockY, dockX + dockW, dockY + dockH);
+      borderGrad.addColorStop(0.0, 'rgba(255, 232, 163, 0.75)');
+      borderGrad.addColorStop(0.5, 'rgba(52, 211, 153, 0.35)');
+      borderGrad.addColorStop(1.0, 'rgba(212, 175, 55, 0.6)');
+      ctx.strokeStyle = borderGrad;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.restore();
+
+      // D. 二维码主体区域 (184px 黄金视域 · 100% 极速对焦)
+      const qrSize = 184;
+      const qrX = (width - qrSize) / 2;
+      const qrY = dockY + 18;
 
       let qrRendered = false;
       if (allowExternal) {
@@ -5734,34 +6961,63 @@
         } catch (e) { qrRendered = false; }
       }
 
-      // 🎯 高定微晶交互导引舱（彻底告别干瘪小字 · 微透极光胶囊）
-      const pillW = 260;
-      const pillH = 34;
-      const pillX = (width - pillW) / 2;
-      const pillY = qrY + qrSize + 22;
-
+      // 🌟 E. 精密光学四角钛金对焦标靶 (Corner Reticles · 镜头微机械美感)
       ctx.save();
-      // 胶囊微晶底衬
-      ctx.beginPath();
-      if (typeof ctx.roundRect === 'function') ctx.roundRect(pillX, pillY, pillW, pillH, pillH / 2);
-      else ctx.rect(pillX, pillY, pillW, pillH);
-      ctx.closePath();
-      ctx.fillStyle = 'rgba(2, 44, 34, 0.72)';
-      ctx.fill();
+      const reticlePad = 8;
+      const rX1 = qrX - reticlePad;
+      const rY1 = qrY - reticlePad;
+      const rX2 = qrX + qrSize + reticlePad;
+      const rY2 = qrY + qrSize + reticlePad;
+      const rLen = 14;
 
-      // 极细翡翠微金光边
-      ctx.strokeStyle = 'rgba(52, 211, 153, 0.45)';
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = '#FFE5A3';
+      ctx.lineWidth = 1.4;
+      ctx.lineCap = 'round';
+
+      // 左上角 L
+      ctx.beginPath();
+      ctx.moveTo(rX1, rY1 + rLen); ctx.lineTo(rX1, rY1); ctx.lineTo(rX1 + rLen, rY1);
       ctx.stroke();
 
-      // 胶囊内精致扫码文字流
+      // 右上角 ⅂
+      ctx.beginPath();
+      ctx.moveTo(rX2 - rLen, rY1); ctx.lineTo(rX2, rY1); ctx.lineTo(rX2, rY1 + rLen);
+      ctx.stroke();
+
+      // 左下角 ⌊
+      ctx.beginPath();
+      ctx.moveTo(rX1, rY2 - rLen); ctx.lineTo(rX1, rY2); ctx.lineTo(rX1 + rLen, rY2);
+      ctx.stroke();
+
+      // 右下角 ⌋
+      ctx.beginPath();
+      ctx.moveTo(rX2 - rLen, rY2); ctx.lineTo(rX2, rY2); ctx.lineTo(rX2, rY2 - rLen);
+      ctx.stroke();
+      ctx.restore();
+
+      // F. 舱内双向渐隐金丝分隔线 (Divider Hairline)
+      const divY = qrY + qrSize + 15;
+      const divLineGrad = ctx.createLinearGradient(dockX + 35, divY, dockX + dockW - 35, divY);
+      divLineGrad.addColorStop(0.0, 'rgba(212, 175, 55, 0)');
+      divLineGrad.addColorStop(0.5, 'rgba(255, 232, 163, 0.45)');
+      divLineGrad.addColorStop(1.0, 'rgba(212, 175, 55, 0)');
+      ctx.beginPath();
+      ctx.moveTo(dockX + 35, divY);
+      ctx.lineTo(dockX + dockW - 35, divY);
+      ctx.strokeStyle = divLineGrad;
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+
+      // G. 纯粹单行官方指引文案 (大方得体 · 告别黑话 · 舒展雅致)
+      ctx.save();
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = '600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", sans-serif';
-      ctx.fillStyle = '#ffffff';
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.4)';
+      ctx.font = '500 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", sans-serif';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.letterSpacing = '0.6px';
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
       ctx.shadowBlur = 4;
-      ctx.fillText('长按识别二维码 · 查看赛事详情', width / 2, pillY + pillH / 2 + 0.5);
+      ctx.fillText('长按识别二维码 · 查看完整赛程与比分', width / 2, divY + 23);
       ctx.restore();
 
       ctx.restore();
